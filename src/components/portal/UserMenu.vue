@@ -12,11 +12,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useAkademikDashboardStore } from '@/stores/akademikDashboard'
 import { useAppsStore } from '@/stores/apps'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const appsStore = useAppsStore()
+const akademikDashboard = useAkademikDashboardStore()
 const router = useRouter()
 
 const roleLabels: Record<string, string> = {
@@ -40,6 +42,7 @@ const roleText = computed(() => auth.user?.roles.map(r => roleLabels[r] ?? r).jo
 async function handleLogout() {
   await auth.logout()
   appsStore.reset()
+  akademikDashboard.reset()
   toast.success('Anda telah keluar.')
   router.replace({ name: 'login' })
 }

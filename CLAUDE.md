@@ -31,5 +31,16 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
 - Logo aplikasi dikirim sebagai string ikon + warna (`src/config/app-icons.ts`,
   `AppLogo.vue`), atau `imageUrl` bila sudah ada logo gambar.
 
+## Aplikasi Akademik (`/app/akademik`)
+- Nama aplikasinya **Akademik** (jangan pakai nama "SIMAK").
+- Menu per peran ada di `src/config/akademik/navigation.ts`. Menu tanpa `to` otomatis
+  mengarah ke halaman "Segera hadir"; saat fiturnya dibangun, isi `to` + tambah route di
+  `src/router/akademik.ts`.
+- **Master data** dibangun dari konfigurasi `src/config/akademik/master-entities.ts`
+  (tabel, form, filter, pencarian, validasi otomatis). Menambah master data baru =
+  tambah entri di sana + data awalnya di `src/mocks/akademik/master.ts`.
+- Chart dashboard memakai token `--viz-*` di `src/style.css`; warna kategori mengikuti
+  entitas (mis. status mahasiswa), bukan urutan.
+
 ## Bahasa
 - Teks UI memakai Bahasa Indonesia formal ("Anda").

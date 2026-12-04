@@ -32,14 +32,28 @@ src/
   services/     lapisan data: mock sekarang, http() ke backend nanti
   stores/       Pinia: auth (sesi login), apps (daftar aplikasi)
   composables/  logika UI yang dipakai ulang (pencarian aplikasi)
+  config/akademik/  menu, ikon, dan definisi 32 master data aplikasi Akademik
   router/       rute + guard login
   layouts/      kerangka halaman portal (header, footer)
   views/        LoginView, PortalView, AppPlaceholderView
+  views/akademik/  dashboard, master data, halaman "segera hadir"
   components/
     ui/         komponen shadcn-vue
     brand/      logo kampus
     portal/     kartu aplikasi, logo aplikasi, menu user
+    akademik/   sidebar, chart dashboard, tabel & form master data
 ```
+
+## Aplikasi Akademik
+
+Buka kartu **Akademik** di portal (`/app/akademik`). Isinya menyesuaikan peran:
+
+- **Admin**: dashboard statistik + 32 master data (institusi, periode, kurikulum,
+  dosen, mahasiswa, sarana, penilaian, kerja praktek) lengkap dengan tambah/ubah/hapus.
+- **Mahasiswa**: dashboard IPK, SKS, KRS, jadwal hari ini, dan agenda akademik.
+- **Dosen**: ringkasan mahasiswa wali dan agenda.
+
+Menu lain (KRS, KHS, RPS, Kerja Praktek, dst.) sudah tampil dengan label *Segera*.
 
 ## Variabel lingkungan
 

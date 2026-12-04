@@ -14,7 +14,7 @@ defineProps<{
 <template>
   <!-- Mobile: baris ringkas (logo kiri). sm ke atas: kartu penuh. -->
   <RouterLink
-    :to="{ name: 'app', params: { slug: app.slug } }"
+    :to="`/app/${app.slug}`"
     class="group/app relative flex h-full items-center gap-4 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 transition-all outline-none hover:shadow-xl hover:shadow-foreground/5 hover:ring-primary/40 focus-visible:ring-3 focus-visible:ring-ring/60 sm:flex-col sm:items-stretch sm:p-5 sm:hover:-translate-y-0.5"
     :aria-label="`Buka aplikasi ${app.name}`"
   >

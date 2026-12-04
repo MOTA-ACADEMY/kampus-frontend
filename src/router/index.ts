@@ -1,5 +1,7 @@
+import type { UserRole } from '@/types/auth'
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { akademikRoutes } from './akademik'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -8,11 +10,22 @@ declare module 'vue-router' {
     /** Halaman hanya untuk tamu (mis. login) */
     guestOnly?: boolean
     title?: string
+    /** Peran yang boleh membuka halaman ini (kosong = semua yang login) */
+    roles?: UserRole[]
+    /** Route tujuan bila peran tidak cocok */
+    forbiddenRedirect?: string
   }
 }
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, _from, saved) {
+    if (saved)
+      return saved
+    if (to.hash)
+      return { el: to.hash, top: 80, behavior: 'smooth' }
+    return { top: 0 }
+  },
   routes: [
     {
       path: '/login',
@@ -39,6 +52,7 @@ const router = createRouter({
         },
       ],
     },
+    akademikRoutes,
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
@@ -51,6 +65,13 @@ router.beforeEach(async (to) => {
     return { name: 'login', query: to.fullPath !== '/' ? { redirect: to.fullPath } : undefined }
   if (to.meta.guestOnly && auth.isAuthenticated)
     return { name: 'portal' }
+
+  // Cek peran untuk setiap level route (meta anak mewarisi induk lewat to.matched)
+  for (const record of to.matched) {
+    const roles = record.meta.roles
+    if (roles?.length && !roles.some(r => auth.user?.roles.includes(r)))
+      return record.meta.forbiddenRedirect ? { name: record.meta.forbiddenRedirect } : { name: 'portal' }
+  }
 })
 
 router.afterEach((to) => {
