@@ -9,7 +9,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Ellipsis,
+  Eye,
   FilterX,
+  Info,
   Pencil,
   Plus,
   Search,
@@ -47,6 +49,9 @@ const entity = computed(() => getMasterEntity(String(route.params.entity)))
 const group = computed(() => masterGroups.find(g => g.key === entity.value?.group))
 const columns = computed(() => entity.value?.fields.filter(f => f.table) ?? [])
 const filterFields = computed(() => entity.value?.fields.filter(f => f.filter) ?? [])
+const perm = computed(() => (entity.value ? store.permission(entity.value.key) : null))
+/** Data dibatasi ke wilayah admin? (untuk keterangan di atas tabel) */
+const scoped = computed(() => !!entity.value?.access?.rowScope && !!store.scope && store.scope.level !== 'universitas')
 
 // ---------- state tabel ----------
 const search = ref('')
@@ -65,6 +70,8 @@ const error = ref<string | null>(null)
 const isFiltering = computed(() => !!search.value || Object.values(filters.value).some(v => v !== undefined))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)))
 const rangeText = computed(() => {
+  if (!loadedOnce.value)
+    return 'Memuat…'
   if (!total.value)
     return '0 data'
   const from = (page.value - 1) * pageSize.value + 1
@@ -204,12 +211,30 @@ async function afterChange() {
             {{ group?.label }}
           </RouterLink>
         </template>
-        <template v-if="!entity.singleton" #actions>
+        <template v-if="!entity.singleton && perm?.canCreate" #actions>
           <Button @click="openCreate">
             <Plus /> Tambah {{ entity.singular.toLowerCase() }}
           </Button>
         </template>
       </PageHeader>
+
+      <div
+        v-if="!entity.singleton && (perm?.readOnly || scoped || (perm && !perm.canCreate))"
+        class="flex items-start gap-2.5 rounded-lg border bg-card px-3.5 py-2.5 text-sm text-muted-foreground"
+      >
+        <Info class="mt-0.5 size-4 shrink-0 text-primary" />
+        <p>
+          <template v-if="perm?.readOnly">
+            Anda hanya dapat <span class="font-medium text-foreground">melihat</span> data ini. Perubahan dilakukan oleh {{ perm.managedBy }}.
+          </template>
+          <template v-else-if="perm && !perm.canCreate">
+            Anda dapat <span class="font-medium text-foreground">mengubah</span> data di wilayah Anda. Penambahan & penghapusan dilakukan oleh Admin Universitas.
+          </template>
+          <template v-if="scoped">
+            Menampilkan data <span class="font-medium text-foreground">{{ store.scope?.unitLabel }}</span> saja.
+          </template>
+        </p>
+      </div>
 
       <MasterSingletonForm v-if="entity.singleton" :key="entity.key" :entity="entity" />
 
@@ -304,13 +329,18 @@ async function afterChange() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem @select="openEdit(row)">
+                      <DropdownMenuItem v-if="perm?.canEdit" @select="openEdit(row)">
                         <Pencil /> Ubah
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem variant="destructive" @select="openDelete(row)">
-                        <Trash2 /> Hapus
+                      <DropdownMenuItem v-else @select="openEdit(row)">
+                        <Eye /> Lihat detail
                       </DropdownMenuItem>
+                      <template v-if="perm?.canDelete">
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" @select="openDelete(row)">
+                          <Trash2 /> Hapus
+                        </DropdownMenuItem>
+                      </template>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
@@ -327,12 +357,12 @@ async function afterChange() {
               {{ isFiltering ? 'Tidak ada data yang cocok' : `Belum ada data ${entity.label.toLowerCase()}` }}
             </p>
             <p class="mt-1 text-sm text-muted-foreground">
-              {{ isFiltering ? 'Coba ubah kata kunci atau filter.' : `Tambahkan ${entity.singular.toLowerCase()} pertama.` }}
+              {{ isFiltering ? 'Coba ubah kata kunci atau filter.' : perm?.canCreate ? `Tambahkan ${entity.singular.toLowerCase()} pertama.` : 'Belum ada data di wilayah Anda.' }}
             </p>
             <Button v-if="isFiltering" variant="outline" class="mt-4" @click="resetFilters">
               Reset filter
             </Button>
-            <Button v-else class="mt-4" @click="openCreate">
+            <Button v-else-if="perm?.canCreate" class="mt-4" @click="openCreate">
               <Plus /> Tambah {{ entity.singular.toLowerCase() }}
             </Button>
           </div>
@@ -371,7 +401,7 @@ async function afterChange() {
         </div>
       </div>
 
-      <MasterFormSheet v-if="!entity.singleton" v-model:open="formOpen" :entity="entity" :record="editing" @saved="afterChange" />
+      <MasterFormSheet v-if="!entity.singleton" v-model:open="formOpen" :entity="entity" :record="editing" :read-only="!perm?.canEdit" @saved="afterChange" />
       <MasterDeleteDialog v-if="!entity.singleton" v-model:open="deleteOpen" :entity="entity" :record="deleting" @deleted="afterChange" />
     </template>
   </div>

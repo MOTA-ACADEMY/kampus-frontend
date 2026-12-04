@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ChevronDown, LogOut, UserRound } from '@lucide/vue'
-import { computed } from 'vue'
+import { ChevronDown, LogOut, RotateCcw, UserRound } from '@lucide/vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -12,13 +12,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { USE_MOCK } from '@/config/site'
+import { adminLevelLabel } from '@/lib/admin-scope'
 import { useAkademikDashboardStore } from '@/stores/akademikDashboard'
 import { useAppsStore } from '@/stores/apps'
 import { useAuthStore } from '@/stores/auth'
+import { useMasterDataStore } from '@/stores/masterData'
+import DemoResetDialog from './DemoResetDialog.vue'
 
 const auth = useAuthStore()
 const appsStore = useAppsStore()
 const akademikDashboard = useAkademikDashboardStore()
+const masterData = useMasterDataStore()
+const resetOpen = ref(false)
 const router = useRouter()
 
 const roleLabels: Record<string, string> = {
@@ -37,12 +43,15 @@ const initials = computed(() =>
     .map(w => w[0])
     .join(''),
 )
-const roleText = computed(() => auth.user?.roles.map(r => roleLabels[r] ?? r).join(', '))
+const roleText = computed(() => auth.user?.roles
+  .map(r => (r === 'admin' && auth.user?.adminScope ? adminLevelLabel[auth.user.adminScope.level] : roleLabels[r] ?? r))
+  .join(', '))
 
 async function handleLogout() {
   await auth.logout()
   appsStore.reset()
   akademikDashboard.reset()
+  masterData.reset()
   toast.success('Anda telah keluar.')
   router.replace({ name: 'login' })
 }
@@ -82,6 +91,10 @@ async function handleLogout() {
         <UserRound />
         Profil saya
       </DropdownMenuItem>
+      <DropdownMenuItem v-if="USE_MOCK" @select="resetOpen = true">
+        <RotateCcw />
+        Reset data demo
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem variant="destructive" @select="handleLogout">
         <LogOut />
@@ -89,4 +102,5 @@ async function handleLogout() {
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
+  <DemoResetDialog v-if="USE_MOCK" v-model:open="resetOpen" />
 </template>

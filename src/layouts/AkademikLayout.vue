@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarCheck } from '@lucide/vue'
+import { CalendarCheck, ShieldCheck } from '@lucide/vue'
 import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import AkademikSidebar from '@/components/akademik/AkademikSidebar.vue'
@@ -16,9 +16,12 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { getMasterEntity } from '@/config/akademik/master-entities'
 import { findNavItem } from '@/config/akademik/navigation'
+import { adminLevelLabel } from '@/lib/admin-scope'
+import { useAuthStore } from '@/stores/auth'
 import { useMasterDataStore } from '@/stores/masterData'
 
 const route = useRoute()
+const auth = useAuthStore()
 
 interface Crumb { label: string, to?: string | { name: string } }
 
@@ -84,6 +87,14 @@ const periodeAktif = computed(() =>
         >
           <CalendarCheck class="size-3.5 text-primary" />
           <span>Periode aktif: <span class="font-medium text-foreground">{{ periodeAktif }}</span></span>
+        </div>
+        <div
+          v-if="auth.user?.adminScope"
+          class="hidden items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-xs text-muted-foreground xl:flex"
+          title="Wilayah kerja admin"
+        >
+          <ShieldCheck class="size-3.5 text-primary" />
+          <span>{{ adminLevelLabel[auth.user.adminScope.level] }}<template v-if="auth.user.adminScope.level !== 'universitas'">: <span class="font-medium text-foreground">{{ auth.user.adminScope.unitLabel }}</span></template></span>
         </div>
         <UserMenu />
       </header>

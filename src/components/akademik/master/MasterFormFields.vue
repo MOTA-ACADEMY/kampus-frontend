@@ -9,6 +9,8 @@ const props = defineProps<{
   entity: MasterEntity
   errors: Record<string, string>
   disabled?: boolean
+  /** Field yang dikunci (mis. prodi untuk Admin Prodi) */
+  locked?: string[]
 }>()
 const form = defineModel<Record<string, unknown>>({ required: true })
 const { relationOptions } = useRelationOptions()
@@ -50,7 +52,7 @@ function update(key: string, value: unknown) {
         :field="field"
         :relation-options="field.relation ? relationOptions(field, form, entity.key) : undefined"
         :invalid="!!errors[field.key]"
-        :disabled="disabled"
+        :disabled="disabled || locked?.includes(field.key)"
         @update:model-value="v => update(field.key, v)"
       />
       <p v-if="errors[field.key]" class="text-xs text-destructive">

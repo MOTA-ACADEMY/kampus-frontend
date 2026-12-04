@@ -26,7 +26,8 @@ export const useAkademikDashboardStore = defineStore('akademikDashboard', () => 
   }
 
   const loadAdmin = () => run(async () => {
-    admin.value = await dashboardService.fetchAdminDashboard()
+    const auth = useAuthStore()
+    admin.value = await dashboardService.fetchAdminDashboard(auth.user?.adminScope)
   })
 
   const loadMahasiswa = () => run(async () => {

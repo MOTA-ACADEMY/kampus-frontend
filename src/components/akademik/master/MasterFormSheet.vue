@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MasterEntity, MasterRecord } from '@/types/master'
-import { CircleAlert, Loader2 } from '@lucide/vue'
-import { ref, toRef, watch } from 'vue'
+import { CircleAlert, Loader2, Lock } from '@lucide/vue'
+import { computed, ref, toRef, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,8 @@ const props = defineProps<{
   entity: MasterEntity
   /** null = tambah data baru */
   record: MasterRecord | null
+  /** Hanya lihat (admin tidak berwenang mengubah) */
+  readOnly?: boolean
 }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ saved: [record: MasterRecord] }>()
@@ -24,14 +26,29 @@ const { form, errors, reset, validate, payload } = useMasterForm(toRef(props, 'e
 const saving = ref(false)
 const serverError = ref<string | null>(null)
 
+/** Field prodi/fakultas dikunci bila wilayah admin hanya satu unit. */
+const locked = computed(() => {
+  const keys: string[] = []
+  if (store.allowedProdi?.size === 1)
+    keys.push('prodiId')
+  if (store.allowedFakultas?.size === 1)
+    keys.push('fakultasId')
+  return keys
+})
+
 watch(open, (isOpen) => {
   if (isOpen) {
-    reset(props.record)
+    const defaults: Record<string, unknown> = {}
+    if (store.allowedProdi?.size === 1 && props.entity.fields.some(f => f.key === 'prodiId'))
+      defaults.prodiId = [...store.allowedProdi][0]
+    reset(props.record, defaults)
     serverError.value = null
   }
 })
 
 async function submit() {
+  if (props.readOnly)
+    return
   serverError.value = null
   if (!validate())
     return
@@ -58,7 +75,7 @@ async function submit() {
   <Sheet v-model:open="open">
     <SheetContent class="w-full gap-0 p-0 sm:max-w-xl">
       <SheetHeader class="border-b p-5">
-        <SheetTitle>{{ record ? `Ubah ${entity.singular}` : `Tambah ${entity.singular}` }}</SheetTitle>
+        <SheetTitle>{{ readOnly ? `Detail ${entity.singular}` : record ? `Ubah ${entity.singular}` : `Tambah ${entity.singular}` }}</SheetTitle>
         <SheetDescription>{{ entity.description }}</SheetDescription>
       </SheetHeader>
 
@@ -67,14 +84,18 @@ async function submit() {
           <CircleAlert />
           <AlertDescription>{{ serverError }}</AlertDescription>
         </Alert>
-        <MasterFormFields v-model="form" :entity="entity" :errors="errors" :disabled="saving" />
+        <p v-if="readOnly" class="mb-4 flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <Lock class="size-3.5 shrink-0" />
+          Hanya lihat. Data ini dikelola {{ store.permission(entity.key)?.managedBy }}.
+        </p>
+        <MasterFormFields v-model="form" :entity="entity" :errors="errors" :disabled="saving || readOnly" :locked="locked" />
       </form>
 
       <SheetFooter class="flex-row justify-end gap-2 border-t p-4">
         <Button variant="outline" type="button" :disabled="saving" @click="open = false">
-          Batal
+          {{ readOnly ? 'Tutup' : 'Batal' }}
         </Button>
-        <Button type="submit" form="master-form" :disabled="saving">
+        <Button v-if="!readOnly" type="submit" form="master-form" :disabled="saving">
           <Loader2 v-if="saving" class="animate-spin" />
           {{ saving ? 'Menyimpan…' : 'Simpan' }}
         </Button>

@@ -19,6 +19,8 @@ export interface PeriodeRingkas {
 }
 
 export interface AdminDashboard {
+  /** Wilayah data yang dirangkum (sesuai tingkat admin) */
+  wilayah: { level: 'universitas' | 'fakultas' | 'prodi', label: string }
   periode: PeriodeRingkas | null
   stats: {
     mahasiswaAktif: number
@@ -32,6 +34,8 @@ export interface AdminDashboard {
   }
   /** Mahasiswa aktif per prodi, urut terbesar */
   perProdi: { prodiId: string, nama: string, jenjang: string, jumlah: number }[]
+  /** Mahasiswa aktif per kelas program (dipakai bila wilayah hanya 1 prodi) */
+  perKelas: { kelasId: string, nama: string, jumlah: number }[]
   /** Seluruh mahasiswa per status */
   perStatus: { statusId: string, kode: string, nama: string, jumlah: number }[]
   /** Mahasiswa per angkatan (urut tahun) */

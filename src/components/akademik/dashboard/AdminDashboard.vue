@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminDashboard } from '@/types/akademik'
-import { BookOpenText, Database, GraduationCap, Presentation, UserPlus, Users } from '@lucide/vue'
+import { BookOpenText, Building2, Database, GraduationCap, Landmark, Presentation, School, UserPlus, Users } from '@lucide/vue'
 import { computed } from 'vue'
 import AgendaList from '@/components/akademik/AgendaList.vue'
 import ColumnChart from '@/components/akademik/charts/ColumnChart.vue'
@@ -28,11 +28,20 @@ const statusColor: Record<string, string> = {
 const krsTotal = computed(() => props.data.krs.disetujui + props.data.krs.menunggu + props.data.krs.belum)
 const krsPct = computed(() => (krsTotal.value ? Math.round((props.data.krs.disetujui / krsTotal.value) * 100) : 0))
 const angkatanBaru = computed(() => (props.data.periode ? props.data.periode.kode.slice(0, 4) : ''))
+/** Satu prodi saja -> bandingkan per kelas program (bar tunggal tidak bermakna) */
+const perProdiMode = computed(() => props.data.perProdi.length > 1)
+const wilayahIcon = computed(() => ({ universitas: Landmark, fakultas: Building2, prodi: School })[props.data.wilayah.level])
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader title="Dashboard Akademik">
+      <template #eyebrow>
+        <span class="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+          <component :is="wilayahIcon" class="size-3.5" />
+          {{ data.wilayah.label }}
+        </span>
+      </template>
       <template #description>
         <template v-if="data.periode">
           {{ data.periode.nama }} · {{ formatRentang(data.periode.mulai, data.periode.selesai) }}
@@ -55,19 +64,26 @@ const angkatanBaru = computed(() => (props.data.periode ? props.data.periode.kod
       <StatTile label="Mahasiswa aktif" :value="data.stats.mahasiswaAktif" :icon="Users" :hint="`dari ${data.stats.mahasiswaTotal.toLocaleString('id-ID')} mahasiswa terdaftar`" />
       <StatTile :label="`Mahasiswa baru ${angkatanBaru}`" :value="data.stats.mahasiswaBaru" :icon="UserPlus" hint="angkatan periode berjalan" />
       <StatTile label="Dosen aktif" :value="data.stats.dosenAktif" :icon="Presentation" :hint="`dari ${data.stats.dosenTotal} dosen`" />
-      <StatTile label="Program studi" :value="data.stats.prodiAktif" :icon="GraduationCap" :hint="`di ${data.stats.fakultas} fakultas · ${data.stats.mataKuliah} mata kuliah berlaku`" />
+      <StatTile v-if="perProdiMode" label="Program studi" :value="data.stats.prodiAktif" :icon="GraduationCap" :hint="`di ${data.stats.fakultas} fakultas · ${data.stats.mataKuliah} mata kuliah berlaku`" />
+      <StatTile v-else label="Mata kuliah berlaku" :value="data.stats.mataKuliah" :icon="GraduationCap" hint="di kurikulum aktif" />
     </div>
 
     <div class="grid gap-4 lg:grid-cols-5">
       <Card class="lg:col-span-3">
         <CardHeader>
-          <CardTitle>Mahasiswa aktif per program studi</CardTitle>
+          <CardTitle>{{ perProdiMode ? 'Mahasiswa aktif per program studi' : 'Mahasiswa aktif per kelas program' }}</CardTitle>
           <CardDescription>Termasuk mahasiswa program Kampus Merdeka.</CardDescription>
         </CardHeader>
         <CardContent>
           <RankedBars
+            v-if="perProdiMode"
             unit="mahasiswa aktif"
             :items="data.perProdi.map(p => ({ key: p.prodiId, label: p.nama, sublabel: p.jenjang, value: p.jumlah }))"
+          />
+          <RankedBars
+            v-else
+            unit="mahasiswa aktif"
+            :items="data.perKelas.map(k => ({ key: k.kelasId, label: k.nama, value: k.jumlah }))"
           />
         </CardContent>
       </Card>
@@ -135,7 +151,7 @@ const angkatanBaru = computed(() => (props.data.periode ? props.data.periode.kod
           <AgendaList :items="data.agenda" />
           <Button variant="link" size="sm" as-child class="mt-2 px-0">
             <RouterLink :to="{ name: 'akademik-master-entity', params: { entity: 'kalender-akademik' } }">
-              <BookOpenText /> Kelola kalender akademik
+              <BookOpenText /> {{ data.wilayah.level === 'universitas' ? 'Kelola' : 'Lihat' }} kalender akademik
             </RouterLink>
           </Button>
         </CardContent>

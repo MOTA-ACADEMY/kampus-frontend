@@ -2,6 +2,7 @@ import type { MasterEntity, MasterField, MasterGroup, MasterOption } from '@/typ
 
 /*
  * Definisi seluruh master data aplikasi Akademik.
+ * `access` mengatur wewenang Admin Universitas / Fakultas / Prodi (lihat src/lib/admin-scope.ts).
  * Halaman tabel, form tambah/ubah, filter, dan pencarian dibangun otomatis
  * dari konfigurasi ini. Menambah master data baru = menambah satu entri di sini
  * + data awalnya di `src/mocks/akademik/master.ts`.
@@ -80,6 +81,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'fakultas',
     group: 'institusi',
+    access: { rowScope: 'fakultas-row', create: 'universitas', edit: 'fakultas' },
     label: 'Fakultas',
     singular: 'Fakultas',
     description: 'Daftar fakultas beserta dekan yang menjabat.',
@@ -99,6 +101,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'prodi',
     group: 'institusi',
+    access: { rowScope: 'prodi-row', create: 'universitas', edit: 'fakultas' },
     label: 'Program Studi',
     singular: 'Program Studi',
     description: 'Program studi, jenjang, fakultas induk, kaprodi, dan akreditasi.',
@@ -192,6 +195,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'kurikulum',
     group: 'kurikulum',
+    access: { rowScope: 'prodiId', create: 'prodi' },
     label: 'Kurikulum',
     singular: 'Kurikulum',
     description: 'Kurikulum per program studi beserta tahun berlaku dan beban SKS.',
@@ -211,6 +215,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'mata-kuliah',
     group: 'kurikulum',
+    access: { rowScope: 'prodiId', create: 'prodi' },
     label: 'Mata Kuliah',
     singular: 'Mata Kuliah',
     description: 'Mata kuliah per kurikulum: SKS, semester, sifat, dan prasyarat.',
@@ -237,6 +242,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'ekuivalensi',
     group: 'kurikulum',
+    access: { rowScope: 'prodiId', create: 'prodi' },
     label: 'Ekuivalensi Mata Kuliah',
     singular: 'Ekuivalensi',
     description: 'Penyetaraan mata kuliah kurikulum lama ke kurikulum baru.',
@@ -244,6 +250,7 @@ export const masterEntities: MasterEntity[] = [
     displayField: 'id',
     searchFields: ['keterangan'],
     fields: [
+      rel('prodiId', 'Program studi', 'prodi', { required: true, span: 2 }),
       rel('mkLamaId', 'Mata kuliah lama', 'mata-kuliah', { required: true, filter: false, span: 2 }),
       rel('mkBaruId', 'Mata kuliah baru', 'mata-kuliah', { required: true, filter: false, span: 2 }),
       ket({ table: true }),
@@ -252,6 +259,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'peminatan',
     group: 'kurikulum',
+    access: { rowScope: 'prodiId', create: 'prodi' },
     label: 'Peminatan / Konsentrasi',
     singular: 'Peminatan',
     description: 'Bidang peminatan yang bisa dipilih mahasiswa di tiap prodi.',
@@ -268,6 +276,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'profil-lulusan',
     group: 'kurikulum',
+    access: { rowScope: 'prodiId', create: 'prodi' },
     label: 'Profil Lulusan',
     singular: 'Profil Lulusan',
     description: 'Peran yang diharapkan dari lulusan prodi (dasar penyusunan CPL).',
@@ -285,6 +294,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'cpl',
     group: 'kurikulum',
+    access: { rowScope: 'prodiId', create: 'prodi' },
     label: 'Capaian Pembelajaran Lulusan',
     singular: 'CPL',
     description: 'CPL per prodi. Dibebankan ke mata kuliah dan diturunkan menjadi CPMK di RPS.',
@@ -302,6 +312,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'bahan-kajian',
     group: 'kurikulum',
+    access: { rowScope: 'prodiId', create: 'prodi' },
     label: 'Bahan Kajian',
     singular: 'Bahan Kajian',
     description: 'Bidang keilmuan yang menjadi isi pembelajaran prodi.',
@@ -321,6 +332,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'dosen',
     group: 'sdm',
+    access: { rowScope: 'prodiId', create: 'fakultas' },
     label: 'Dosen',
     singular: 'Dosen',
     description: 'Data dosen: NIDN, homebase, jabatan fungsional, dan status.',
@@ -392,6 +404,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'mahasiswa',
     group: 'mahasiswa',
+    access: { rowScope: 'prodiId', create: 'prodi' },
     label: 'Mahasiswa',
     singular: 'Mahasiswa',
     description: 'Data induk mahasiswa: NIM, prodi, angkatan, dosen wali, dan status.',
@@ -607,6 +620,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'instansi-kp',
     group: 'kerja-praktek',
+    access: { create: 'prodi' },
     label: 'Instansi Mitra KP',
     singular: 'Instansi',
     description: 'Perusahaan/instansi tempat mahasiswa melaksanakan kerja praktek.',
@@ -635,6 +649,7 @@ export const masterEntities: MasterEntity[] = [
   {
     key: 'persyaratan-kp',
     group: 'kerja-praktek',
+    access: { rowScope: 'prodiId', create: 'prodi' },
     label: 'Persyaratan KP',
     singular: 'Persyaratan',
     description: 'Syarat akademik & dokumen yang dicek saat mahasiswa mengajukan KP.',

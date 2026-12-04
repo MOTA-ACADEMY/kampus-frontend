@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MasterEntity } from '@/types/master'
-import { Loader2, Save } from '@lucide/vue'
-import { onMounted, ref, toRef } from 'vue'
+import { Loader2, Lock, Save } from '@lucide/vue'
+import { computed, onMounted, ref, toRef } from 'vue'
 import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
@@ -16,6 +16,7 @@ const store = useMasterDataStore()
 const { form, errors, reset, validate, payload } = useMasterForm(toRef(props, 'entity'))
 const loading = ref(true)
 const saving = ref(false)
+const readOnly = computed(() => !store.permission(props.entity.key)?.canEdit)
 
 onMounted(async () => {
   const rows = await store.ensure(props.entity.key, true)
@@ -51,11 +52,14 @@ async function save() {
         <Skeleton v-for="i in 8" :key="i" class="h-14" />
       </div>
       <form v-else id="singleton-form" novalidate @submit.prevent="save">
-        <MasterFormFields v-model="form" :entity="entity" :errors="errors" :disabled="saving" />
+        <MasterFormFields v-model="form" :entity="entity" :errors="errors" :disabled="saving || readOnly" />
       </form>
     </CardContent>
     <CardFooter class="justify-end border-t pt-4">
-      <Button type="submit" form="singleton-form" :disabled="saving || loading">
+      <p v-if="readOnly" class="mr-auto flex items-center gap-2 text-xs text-muted-foreground">
+        <Lock class="size-3.5" /> Hanya lihat. Dikelola {{ store.permission(entity.key)?.managedBy }}.
+      </p>
+      <Button v-else type="submit" form="singleton-form" :disabled="saving || loading">
         <Loader2 v-if="saving" class="animate-spin" />
         <Save v-else />
         Simpan perubahan

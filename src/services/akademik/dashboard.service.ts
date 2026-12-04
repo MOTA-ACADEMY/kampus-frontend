@@ -1,14 +1,15 @@
 import type { AdminDashboard, AgendaItem, DosenDashboard, MahasiswaDashboard, PeriodeRingkas } from '@/types/akademik'
-import type { User } from '@/types/auth'
+import type { AdminScope, User } from '@/types/auth'
 import type { MasterRecord } from '@/types/master'
 import { USE_MOCK } from '@/config/site'
+import { allowedFakultasIds, allowedProdiIds, levelOf } from '@/lib/admin-scope'
 import { mockJadwal, mockKrsStatus, mockRiwayat, semesterKe } from '@/mocks/akademik/akademik-mahasiswa'
 import { ApiError, http, mockDelay } from '../http'
 import { mockTable } from './master.service'
 
 /*
  * Kontrak endpoint backend (rencana):
- *   GET /akademik/dashboard/admin       -> AdminDashboard
+ *   GET /akademik/dashboard/admin       -> AdminDashboard       (dirangkum sesuai wilayah admin dari token)
  *   GET /akademik/dashboard/mahasiswa   -> MahasiswaDashboard   (mahasiswa dari token)
  *   GET /akademik/dashboard/dosen       -> DosenDashboard       (dosen dari token)
  */
@@ -42,15 +43,20 @@ function agenda(periodeId: string | undefined, limit = 5): AgendaItem[] {
     }))
 }
 
-export async function fetchAdminDashboard(): Promise<AdminDashboard> {
+export async function fetchAdminDashboard(scope?: AdminScope): Promise<AdminDashboard> {
   if (!USE_MOCK)
     return http<AdminDashboard>('/akademik/dashboard/admin')
   await mockDelay(500)
 
+  // Batasi semua angka ke wilayah admin
+  const prodiSet = allowedProdiIds(scope, mockTable('prodi'))
+  const fakSet = allowedFakultasIds(scope, mockTable('prodi'))
+  const inProdi = (id: unknown) => !prodiSet || prodiSet.has(str(id))
+
   const periode = activePeriode()
-  const mahasiswa = mockTable('mahasiswa')
+  const mahasiswa = mockTable('mahasiswa').filter(m => inProdi(m.prodiId))
   const status = byId('status-mahasiswa')
-  const prodi = mockTable('prodi')
+  const prodi = mockTable('prodi').filter(p => inProdi(p.id))
   const jenjang = byId('jenjang')
   const aktifIds = new Set(['st-a', 'st-m'])
   const aktif = mahasiswa.filter(m => aktifIds.has(str(m.statusId)))
@@ -72,9 +78,10 @@ export async function fetchAdminDashboard(): Promise<AdminDashboard> {
     perAngkatan.set(Number(m.angkatan), (perAngkatan.get(Number(m.angkatan)) ?? 0) + 1)
 
   const kurikulumAktif = new Set(mockTable('kurikulum').filter(k => k.aktif).map(k => k.id))
-  const dosen = mockTable('dosen')
+  const dosen = mockTable('dosen').filter(d => inProdi(d.prodiId))
 
   return {
+    wilayah: { level: levelOf(scope), label: scope?.unitLabel ?? 'Seluruh universitas' },
     periode,
     stats: {
       mahasiswaAktif: aktif.length,
@@ -83,8 +90,8 @@ export async function fetchAdminDashboard(): Promise<AdminDashboard> {
       dosenAktif: dosen.filter(d => d.status === 'Aktif').length,
       dosenTotal: dosen.length,
       prodiAktif: prodi.filter(p => p.aktif).length,
-      fakultas: mockTable('fakultas').length,
-      mataKuliah: mockTable('mata-kuliah').filter(mk => kurikulumAktif.has(str(mk.kurikulumId))).length,
+      fakultas: mockTable('fakultas').filter(f => !fakSet || fakSet.has(f.id)).length,
+      mataKuliah: mockTable('mata-kuliah').filter(mk => kurikulumAktif.has(str(mk.kurikulumId)) && inProdi(mk.prodiId)).length,
     },
     perProdi: prodi
       .map(p => ({
@@ -93,6 +100,9 @@ export async function fetchAdminDashboard(): Promise<AdminDashboard> {
         jenjang: str(jenjang.get(str(p.jenjangId))?.nama),
         jumlah: aktif.filter(m => m.prodiId === p.id).length,
       }))
+      .sort((a, b) => b.jumlah - a.jumlah),
+    perKelas: mockTable('kelas-program')
+      .map(k => ({ kelasId: k.id, nama: str(k.nama), jumlah: aktif.filter(m => m.kelasProgramId === k.id).length }))
       .sort((a, b) => b.jumlah - a.jumlah),
     perStatus: mockTable('status-mahasiswa').map(s => ({
       statusId: s.id,

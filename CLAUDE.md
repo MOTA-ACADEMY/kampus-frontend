@@ -39,8 +39,18 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
 - **Master data** dibangun dari konfigurasi `src/config/akademik/master-entities.ts`
   (tabel, form, filter, pencarian, validasi otomatis). Menambah master data baru =
   tambah entri di sana + data awalnya di `src/mocks/akademik/master.ts`.
+- **Admin bertingkat**: Admin Universitas (semua), Admin Fakultas (satu fakultas),
+  Admin Prodi (satu prodi), lewat `user.adminScope`. Wewenang per master data diatur di
+  field `access` pada `master-entities.ts`; aturannya di `src/lib/admin-scope.ts`
+  (dipakai service tiruan untuk menolak 403 dan UI untuk menyembunyikan tombol).
 - Chart dashboard memakai token `--viz-*` di `src/style.css`; warna kategori mengikuti
   entitas (mis. status mahasiswa), bukan urutan.
+
+## Data demo
+- Data tiruan dipakai untuk presentasi ke klien. Perubahan disimpan di localStorage
+  (`src/mocks/demo-store.ts`), dan bisa dikembalikan lewat menu user → "Reset data demo".
+- **Naikkan `DEMO_VERSION`** di `demo-store.ts` setiap kali data awal di `src/mocks` diubah.
+- Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `198705122015041001`.
 
 ## Bahasa
 - Teks UI memakai Bahasa Indonesia formal ("Anda").

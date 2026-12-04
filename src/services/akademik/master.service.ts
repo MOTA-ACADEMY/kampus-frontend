@@ -1,29 +1,44 @@
+import type { AdminScope } from '@/types/auth'
 import type { MasterEntity, MasterListQuery, MasterListResult, MasterRecord } from '@/types/master'
 import { masterEntities, masterEntityMap } from '@/config/akademik/master-entities'
 import { USE_MOCK } from '@/config/site'
+import { allowedFakultasIds, allowedProdiIds, entityPermission, rowInScope } from '@/lib/admin-scope'
 import { masterSeed } from '@/mocks/akademik/master'
+import { loadDemo, saveDemo } from '@/mocks/demo-store'
 import { ApiError, http, mockDelay } from '../http'
 
 /*
  * Kontrak endpoint backend (rencana), :entity = key di master-entities.ts
  *   GET    /akademik/master/:entity?search=&page=&pageSize=&sort=&<filter>=   -> MasterListResult
- *   GET    /akademik/master/:entity/all                                       -> MasterRecord[]   (untuk pilihan relasi)
+ *   GET    /akademik/master/:entity/all                                       -> MasterRecord[]   (untuk label & pilihan relasi)
  *   POST   /akademik/master/:entity          body: MasterRecord tanpa id      -> MasterRecord
  *   PUT    /akademik/master/:entity/:id      body: MasterRecord               -> MasterRecord
  *   DELETE /akademik/master/:entity/:id                                       -> 204
+ *   GET    /akademik/master/counts                                            -> Record<entity, number>
+ *
+ * Wewenang admin bertingkat (Universitas/Fakultas/Prodi) WAJIB dicek backend dari token.
+ * Di mode mock, `scope` dikirim dari store dan aturannya ada di src/lib/admin-scope.ts.
+ * 403 FORBIDDEN bila di luar wewenang.
  */
 
 /** Salinan dalam yang aman untuk objek reaktif Vue (data master hanya berisi nilai JSON). */
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v))
 
-// "Database" tiruan di memori. Perubahan hilang saat halaman di-refresh.
-const db: Record<string, MasterRecord[]> = clone(masterSeed)
+// "Database" tiruan: data awal dari src/mocks, perubahan disimpan di localStorage.
+const DEMO_KEY = 'akademik.master'
+const db: Record<string, MasterRecord[]> = loadDemo(DEMO_KEY, () => clone(masterSeed))
+const persist = () => saveDemo(DEMO_KEY, db)
 
 function table(entityKey: string) {
   if (!masterEntityMap[entityKey])
     throw new ApiError(`Master data "${entityKey}" tidak dikenal.`, 404)
   db[entityKey] ??= []
   return db[entityKey]
+}
+
+function entityOf(entityKey: string) {
+  table(entityKey)
+  return masterEntityMap[entityKey]!
 }
 
 function normalize(v: unknown) {
@@ -38,7 +53,31 @@ function compare(a: unknown, b: unknown) {
   return String(a ?? '').localeCompare(String(b ?? ''), 'id', { numeric: true })
 }
 
-export async function listMaster(entityKey: string, query: MasterListQuery = {}): Promise<MasterListResult> {
+const inScope = (entity: MasterEntity, row: MasterRecord, scope?: AdminScope) =>
+  rowInScope(entity, row, scope, table('prodi'))
+
+/** Tolak bila tindakan di luar wewenang admin (meniru 403 dari backend). */
+function authorize(entity: MasterEntity, action: 'create' | 'edit' | 'delete', scope: AdminScope | undefined, record?: MasterRecord) {
+  const perm = entityPermission(entity, scope)
+  const ok = action === 'create' ? perm.canCreate : action === 'edit' ? perm.canEdit : perm.canDelete
+  if (!ok)
+    throw new ApiError(`Anda tidak berwenang ${action === 'create' ? 'menambah' : action === 'edit' ? 'mengubah' : 'menghapus'} ${entity.label.toLowerCase()}. Data ini dikelola ${perm.managedBy}.`, 403, 'FORBIDDEN')
+  if (record && !inScope(entity, record, scope))
+    throw new ApiError(`Data ini berada di luar wilayah ${scope?.unitLabel ?? 'Anda'}.`, 403, 'FORBIDDEN')
+  // Prodi / fakultas yang dipilih di form juga harus di wilayahnya
+  if (record && entity.fields.some(f => f.key === 'prodiId') && record.prodiId) {
+    const prodiSet = allowedProdiIds(scope, table('prodi'))
+    if (prodiSet && !prodiSet.has(String(record.prodiId)))
+      throw new ApiError('Program studi yang dipilih berada di luar wilayah Anda.', 403, 'FORBIDDEN')
+  }
+  if (record && entity.key === 'prodi' && record.fakultasId) {
+    const fakSet = allowedFakultasIds(scope, table('prodi'))
+    if (fakSet && !fakSet.has(String(record.fakultasId)))
+      throw new ApiError('Fakultas yang dipilih berada di luar wilayah Anda.', 403, 'FORBIDDEN')
+  }
+}
+
+export async function listMaster(entityKey: string, query: MasterListQuery = {}, scope?: AdminScope): Promise<MasterListResult> {
   if (!USE_MOCK) {
     const params = new URLSearchParams()
     if (query.search)
@@ -52,8 +91,8 @@ export async function listMaster(entityKey: string, query: MasterListQuery = {})
   }
 
   await mockDelay(250)
-  const entity = masterEntityMap[entityKey]!
-  let rows = [...table(entityKey)]
+  const entity = entityOf(entityKey)
+  let rows = table(entityKey).filter(r => inScope(entity, r, scope))
 
   const search = normalize(query.search).trim()
   if (search)
@@ -77,6 +116,11 @@ export async function listMaster(entityKey: string, query: MasterListQuery = {})
   return { items: clone(rows.slice((page - 1) * pageSize, page * pageSize)), total }
 }
 
+/**
+ * Seluruh data satu entitas, untuk label relasi & pilihan dropdown.
+ * Tidak dibatasi wilayah (label perlu tetap terbaca); pembatasan pilihan
+ * di form dilakukan di UI, dan penyimpanan tetap dicek `authorize`.
+ */
 export async function listAllMaster(entityKey: string): Promise<MasterRecord[]> {
   if (!USE_MOCK)
     return http<MasterRecord[]>(`/akademik/master/${entityKey}/all`)
@@ -95,33 +139,38 @@ function validateUnique(entity: MasterEntity, record: MasterRecord) {
   }
 }
 
-export async function createMaster(entityKey: string, data: Omit<MasterRecord, 'id'>): Promise<MasterRecord> {
+export async function createMaster(entityKey: string, data: Omit<MasterRecord, 'id'>, scope?: AdminScope): Promise<MasterRecord> {
   if (!USE_MOCK)
     return http<MasterRecord>(`/akademik/master/${entityKey}`, { method: 'POST', body: JSON.stringify(data) })
 
   await mockDelay(400)
-  const entity = masterEntityMap[entityKey]!
-  const record: MasterRecord = { ...data, id: `${entityKey}-${crypto.randomUUID().slice(0, 8)}` }
+  const entity = entityOf(entityKey)
+  const record: MasterRecord = { ...clone(data), id: `${entityKey}-${crypto.randomUUID().slice(0, 8)}` }
+  authorize(entity, 'create', scope, record)
   validateUnique(entity, record)
   table(entityKey).unshift(record)
+  persist()
   return clone(record)
 }
 
-export async function updateMaster(entityKey: string, record: MasterRecord): Promise<MasterRecord> {
+export async function updateMaster(entityKey: string, record: MasterRecord, scope?: AdminScope): Promise<MasterRecord> {
   if (!USE_MOCK)
     return http<MasterRecord>(`/akademik/master/${entityKey}/${record.id}`, { method: 'PUT', body: JSON.stringify(record) })
 
   await mockDelay(400)
-  const entity = masterEntityMap[entityKey]!
-  validateUnique(entity, record)
+  const entity = entityOf(entityKey)
   const rows = table(entityKey)
   const index = rows.findIndex(r => r.id === record.id)
   if (index === -1)
     throw new ApiError('Data tidak ditemukan.', 404)
+  authorize(entity, 'edit', scope, rows[index]) // data lama harus di wilayahnya
+  authorize(entity, 'edit', scope, record) // data baru juga
+  validateUnique(entity, record)
   // Hanya satu periode yang boleh aktif
   if (entityKey === 'periode' && record.aktif)
     rows.forEach(r => (r.aktif = false))
   rows[index] = clone(record)
+  persist()
   return clone(record)
 }
 
@@ -142,26 +191,32 @@ function findReferences(entityKey: string, id: string) {
   return refs
 }
 
-export async function deleteMaster(entityKey: string, id: string): Promise<void> {
+export async function deleteMaster(entityKey: string, id: string, scope?: AdminScope): Promise<void> {
   if (!USE_MOCK)
     return http<void>(`/akademik/master/${entityKey}/${id}`, { method: 'DELETE' })
 
   await mockDelay(400)
+  const entity = entityOf(entityKey)
+  const rows = table(entityKey)
+  const row = rows.find(r => r.id === id)
+  if (!row)
+    throw new ApiError('Data tidak ditemukan.', 404)
+  authorize(entity, 'delete', scope, row)
   const refs = findReferences(entityKey, id)
   if (refs.length) {
     const detail = refs.map(r => `${r.count} ${r.entity.label.toLowerCase()}`).join(', ')
     throw new ApiError(`Data masih dipakai oleh ${detail}. Ubah atau hapus data tersebut terlebih dahulu.`, 409, 'IN_USE')
   }
-  const rows = table(entityKey)
-  rows.splice(rows.findIndex(r => r.id === id), 1)
+  rows.splice(rows.indexOf(row), 1)
+  persist()
 }
 
-/** Jumlah data tiap entitas, untuk halaman indeks master data. */
-export async function countMaster(): Promise<Record<string, number>> {
+/** Jumlah data tiap entitas (sesuai wilayah admin), untuk halaman indeks master data. */
+export async function countMaster(scope?: AdminScope): Promise<Record<string, number>> {
   if (!USE_MOCK)
     return http<Record<string, number>>('/akademik/master/counts')
   await mockDelay(200)
-  return Object.fromEntries(masterEntities.map(e => [e.key, table(e.key).length]))
+  return Object.fromEntries(masterEntities.map(e => [e.key, table(e.key).filter(r => inScope(e, r, scope)).length]))
 }
 
 /** Akses baca langsung untuk service lain di modul akademik (mode mock). */

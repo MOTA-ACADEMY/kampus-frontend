@@ -1,3 +1,4 @@
+import type { AdminLevel } from './auth'
 import type { BadgeVariants } from '@/components/ui/badge'
 
 /** Satu baris data master. Bentuk detailnya ditentukan oleh `MasterEntity.fields`. */
@@ -73,6 +74,24 @@ export interface MasterGroup {
   icon: string
 }
 
+/**
+ * Hak akses per tingkat admin. Tanpa `access`: semua admin boleh melihat,
+ * hanya Admin Universitas yang boleh menambah/mengubah/menghapus.
+ */
+export interface MasterAccess {
+  /**
+   * Cara membatasi baris sesuai wilayah admin:
+   * - 'prodiId'      : baris punya field prodiId (mahasiswa, MK, kurikulum, ...)
+   * - 'prodi-row'    : baris itu sendiri adalah prodi
+   * - 'fakultas-row' : baris itu sendiri adalah fakultas
+   */
+  rowScope?: 'prodiId' | 'prodi-row' | 'fakultas-row'
+  /** Tingkat terendah yang boleh menambah & menghapus. Default 'universitas'. */
+  create?: AdminLevel
+  /** Tingkat terendah yang boleh mengubah. Default sama dengan `create`. */
+  edit?: AdminLevel
+}
+
 export interface MasterEntity {
   /** Dipakai di URL: /app/akademik/master/:key */
   key: string
@@ -91,6 +110,7 @@ export interface MasterEntity {
   defaultSort?: { key: string, dir: 'asc' | 'desc' }
   /** Entitas berisi satu data saja (mis. profil perguruan tinggi) */
   singleton?: boolean
+  access?: MasterAccess
 }
 
 export interface MasterListQuery {

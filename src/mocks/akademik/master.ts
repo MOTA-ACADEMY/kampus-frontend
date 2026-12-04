@@ -233,9 +233,9 @@ const mataKuliah: MasterRecord[] = [
 ]
 
 const ekuivalensi: MasterRecord[] = [
-  { id: 'ekv-01', mkLamaId: 'mk-ti1104', mkBaruId: 'mk-tif104', keterangan: 'Setara penuh (3 SKS).' },
-  { id: 'ekv-02', mkLamaId: 'mk-ti2203', mkBaruId: 'mk-tif203', keterangan: 'Setara penuh (3 SKS).' },
-  { id: 'ekv-03', mkLamaId: 'mk-ti3301', mkBaruId: 'mk-tif301', keterangan: 'Setara penuh (3 SKS).' },
+  { id: 'ekv-01', prodiId: 'prodi-ti', mkLamaId: 'mk-ti1104', mkBaruId: 'mk-tif104', keterangan: 'Setara penuh (3 SKS).' },
+  { id: 'ekv-02', prodiId: 'prodi-ti', mkLamaId: 'mk-ti2203', mkBaruId: 'mk-tif203', keterangan: 'Setara penuh (3 SKS).' },
+  { id: 'ekv-03', prodiId: 'prodi-ti', mkLamaId: 'mk-ti3301', mkBaruId: 'mk-tif301', keterangan: 'Setara penuh (3 SKS).' },
 ]
 
 const peminatan: MasterRecord[] = [

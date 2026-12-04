@@ -35,7 +35,9 @@ const decorLogos: AppLogoType[] = [
 ]
 
 const demoAccounts = [
-  { label: 'Admin', username: 'admin' },
+  { label: 'Admin Universitas', username: 'admin' },
+  { label: 'Admin Fakultas', username: 'admin.fti' },
+  { label: 'Admin Prodi', username: 'admin.ti' },
   { label: 'Mahasiswa', username: '2023010045' },
   { label: 'Dosen', username: '198705122015041001' },
 ]

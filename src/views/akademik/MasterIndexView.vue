@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, Search, SearchX } from '@lucide/vue'
+import { ChevronRight, Lock, Search, SearchX } from '@lucide/vue'
 import { computed, onMounted, ref } from 'vue'
 import PageHeader from '@/components/akademik/PageHeader.vue'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -91,6 +91,9 @@ const groups = computed(() => {
             </div>
             <p class="mt-1 line-clamp-2 text-xs text-muted-foreground">
               {{ e.description }}
+            </p>
+            <p v-if="store.permission(e.key)?.readOnly" class="mt-2 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+              <Lock class="size-3" /> Hanya lihat
             </p>
           </div>
           <ChevronRight class="mt-2 size-4 shrink-0 text-muted-foreground transition-transform group-hover/item:translate-x-0.5" />

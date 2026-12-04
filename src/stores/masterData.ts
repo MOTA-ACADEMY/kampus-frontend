@@ -1,17 +1,33 @@
 import type { MasterListQuery, MasterRecord } from '@/types/master'
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { getMasterEntity } from '@/config/akademik/master-entities'
+import { allowedFakultasIds, allowedProdiIds, entityPermission } from '@/lib/admin-scope'
 import * as masterService from '@/services/akademik/master.service'
+import { useAuthStore } from './auth'
 
 /**
  * Cache seluruh data per entitas, dipakai untuk:
  * - pilihan dropdown relasi di form (mis. pilih fakultas saat tambah prodi)
  * - menampilkan label relasi di tabel (prodiId -> "Teknik Informatika")
+ * Juga menjadi pintu wewenang admin (Universitas / Fakultas / Prodi).
  */
 export const useMasterDataStore = defineStore('masterData', () => {
+  const auth = useAuthStore()
   const cache = ref<Record<string, MasterRecord[]>>({})
   const pending = new Map<string, Promise<MasterRecord[]>>()
+
+  /** Wilayah kerja admin yang sedang login */
+  const scope = computed(() => auth.user?.adminScope)
+
+  /** Prodi / fakultas di wilayah admin (null = semua). Butuh cache 'prodi'. */
+  const allowedProdi = computed(() => allowedProdiIds(scope.value, cache.value.prodi ?? []))
+  const allowedFakultas = computed(() => allowedFakultasIds(scope.value, cache.value.prodi ?? []))
+
+  function permission(entityKey: string) {
+    const entity = getMasterEntity(entityKey)
+    return entity ? entityPermission(entity, scope.value) : null
+  }
 
   async function ensure(entityKey: string, force = false) {
     if (!force && cache.value[entityKey])
@@ -26,12 +42,13 @@ export const useMasterDataStore = defineStore('masterData', () => {
     return pending.get(entityKey)!
   }
 
-  /** Muat semua entitas yang dirujuk oleh field relasi entitas ini. */
+  /** Muat semua entitas yang dirujuk oleh field relasi entitas ini (+ prodi untuk wilayah). */
   async function ensureRelations(entityKey: string) {
     const entity = getMasterEntity(entityKey)
     if (!entity)
       return
     const targets = new Set(entity.fields.map(f => f.relation).filter((r): r is string => !!r))
+    targets.add('prodi')
     await Promise.all([...targets].map(t => ensure(t)))
   }
 
@@ -47,13 +64,13 @@ export const useMasterDataStore = defineStore('masterData', () => {
     return entity.displayPrefix ? `${row[entity.displayPrefix]} · ${main}` : main
   }
 
-  /** Satu halaman tabel (pencarian, filter, urutan, paginasi dikerjakan service/backend). */
+  /** Satu halaman tabel (pencarian, filter, urutan, paginasi, wilayah dikerjakan service/backend). */
   function list(entityKey: string, query: MasterListQuery) {
-    return masterService.listMaster(entityKey, query)
+    return masterService.listMaster(entityKey, query, scope.value)
   }
 
   function counts() {
-    return masterService.countMaster()
+    return masterService.countMaster(scope.value)
   }
 
   function invalidate(entityKey: string) {
@@ -61,21 +78,42 @@ export const useMasterDataStore = defineStore('masterData', () => {
   }
 
   async function create(entityKey: string, data: Omit<MasterRecord, 'id'>) {
-    const row = await masterService.createMaster(entityKey, data)
+    const row = await masterService.createMaster(entityKey, data, scope.value)
     invalidate(entityKey)
     return row
   }
 
   async function update(entityKey: string, row: MasterRecord) {
-    const saved = await masterService.updateMaster(entityKey, row)
+    const saved = await masterService.updateMaster(entityKey, row, scope.value)
     invalidate(entityKey)
     return saved
   }
 
   async function remove(entityKey: string, id: string) {
-    await masterService.deleteMaster(entityKey, id)
+    await masterService.deleteMaster(entityKey, id, scope.value)
     invalidate(entityKey)
   }
 
-  return { cache, ensure, ensureRelations, labelOf, list, counts, invalidate, create, update, remove }
+  /** Dipanggil saat logout supaya cache user sebelumnya tidak terbawa. */
+  function reset() {
+    cache.value = {}
+  }
+
+  return {
+    cache,
+    scope,
+    allowedProdi,
+    allowedFakultas,
+    permission,
+    ensure,
+    ensureRelations,
+    labelOf,
+    list,
+    counts,
+    invalidate,
+    create,
+    update,
+    remove,
+    reset,
+  }
 })

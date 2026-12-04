@@ -9,7 +9,8 @@ export function useMasterForm(entity: Ref<MasterEntity | undefined>) {
   const form = ref<Record<string, unknown>>({})
   const errors = ref<Record<string, string>>({})
 
-  function reset(record?: MasterRecord | null) {
+  /** `defaults` = nilai awal tambahan untuk data baru (mis. prodi milik Admin Prodi). */
+  function reset(record?: MasterRecord | null, defaults: Record<string, unknown> = {}) {
     errors.value = {}
     if (record) {
       form.value = JSON.parse(JSON.stringify(record))
@@ -24,7 +25,7 @@ export function useMasterForm(entity: Ref<MasterEntity | undefined>) {
       else if (f.type === 'boolean')
         fresh[f.key] = false
     }
-    form.value = fresh
+    form.value = { ...fresh, ...defaults }
   }
 
   function validate() {

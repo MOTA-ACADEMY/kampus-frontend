@@ -18,7 +18,9 @@ Buka http://localhost:5173. Akun demo (kata sandi `password`):
 
 | Peran     | Username             | Aplikasi yang terlihat                     |
 |-----------|----------------------|--------------------------------------------|
-| Admin     | `admin`              | Semua                                      |
+| Admin Universitas | `admin`        | Semua                                      |
+| Admin Fakultas (FTI) | `admin.fti` | Semua (data Akademik hanya FTI)            |
+| Admin Prodi (TI)  | `admin.ti`     | Semua (data Akademik hanya Teknik Informatika) |
 | Mahasiswa | `2023010045`         | Akademik, E-Learning, CBT, Keuangan        |
 | Dosen     | `198705122015041001` | Akademik, E-Learning, CBT, Dosen           |
 
@@ -54,6 +56,17 @@ Buka kartu **Akademik** di portal (`/app/akademik`). Isinya menyesuaikan peran:
 - **Dosen**: ringkasan mahasiswa wali dan agenda.
 
 Menu lain (KRS, KHS, RPS, Kerja Praktek, dst.) sudah tampil dengan label *Segera*.
+
+Admin punya tiga tingkat: **Universitas** (semua data), **Fakultas** (prodi di
+fakultasnya), dan **Prodi** (prodinya saja). Data referensi kampus (jenjang, periode,
+skala nilai, ruang, dll.) hanya bisa diubah Admin Universitas; admin lain melihatnya
+dengan label *Hanya lihat*.
+
+## Data demo untuk presentasi
+
+Perubahan data selama demo tersimpan di browser, jadi tidak hilang saat refresh.
+Sebelum presentasi, buka menu user (pojok kanan atas) → **Reset data demo** untuk
+mengembalikan semua data ke kondisi awal.
 
 ## Variabel lingkungan
 

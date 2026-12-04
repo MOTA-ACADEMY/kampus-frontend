@@ -18,7 +18,32 @@ export const mockAccounts: MockAccount[] = [
       name: 'Administrator',
       email: 'admin@kampus.ac.id',
       roles: ['admin'],
-      identityLabel: 'Administrator Sistem',
+      identityLabel: 'Admin Universitas',
+      adminScope: { level: 'universitas', unitLabel: 'Universitas Nusantara' },
+    },
+  },
+  {
+    password: 'password',
+    user: {
+      id: 'u-admin-fti',
+      username: 'admin.fti',
+      name: 'Admin FTI',
+      email: 'akademik.fti@kampus.ac.id',
+      roles: ['admin'],
+      identityLabel: 'Admin Fakultas Teknologi Informasi',
+      adminScope: { level: 'fakultas', fakultasId: 'fak-fti', unitLabel: 'Fakultas Teknologi Informasi' },
+    },
+  },
+  {
+    password: 'password',
+    user: {
+      id: 'u-admin-ti',
+      username: 'admin.ti',
+      name: 'Admin Prodi TI',
+      email: 'prodi.ti@kampus.ac.id',
+      roles: ['admin'],
+      identityLabel: 'Admin Prodi Teknik Informatika',
+      adminScope: { level: 'prodi', prodiId: 'prodi-ti', unitLabel: 'Teknik Informatika' },
     },
   },
   {
