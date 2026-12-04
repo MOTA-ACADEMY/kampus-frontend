@@ -55,7 +55,16 @@ Buka kartu **Akademik** di portal (`/app/akademik`). Isinya menyesuaikan peran:
 - **Mahasiswa**: dashboard IPK, SKS, KRS, jadwal hari ini, dan agenda akademik.
 - **Dosen**: ringkasan mahasiswa wali dan agenda.
 
-Menu lain (KRS, KHS, RPS, Kerja Praktek, dst.) sudah tampil dengan label *Segera*.
+Sudah bisa dicoba:
+
+- **Kelas Kuliah & Jadwal** (admin): tabel + jadwal mingguan, tambah/ubah kelas dengan
+  pengecekan bentrok ruang & dosen serta kapasitas ruang.
+- **KRS** (mahasiswa): pilih kelas, cek batas SKS / bentrok jadwal / prasyarat / kuota
+  secara langsung, simpan draf, ajukan ke dosen wali, batalkan pengajuan, cetak.
+- **Persetujuan KRS** (dosen wali): setujui atau kembalikan dengan catatan.
+- **Jadwal Kuliah** dan **KHS & Transkrip** (mahasiswa), termasuk cetak.
+
+Menu lain (RPS, Kerja Praktek, Profil, dst.) tampil dengan label *Segera*.
 
 Admin punya tiga tingkat: **Universitas** (semua data), **Fakultas** (prodi di
 fakultasnya), dan **Prodi** (prodinya saja). Data referensi kampus (jenjang, periode,
@@ -67,6 +76,12 @@ dengan label *Hanya lihat*.
 Perubahan data selama demo tersimpan di browser, jadi tidak hilang saat refresh.
 Sebelum presentasi, buka menu user (pojok kanan atas) → **Reset data demo** untuk
 mengembalikan semua data ke kondisi awal.
+
+Skenario demo KRS:
+1. Masuk sebagai **Mahasiswa** → Akademik → **KRS**. Aktifkan *Buka masa KRS (mode demo)*.
+2. Pilih kelas, perhatikan peringatan batas SKS / bentrok, lalu **Ajukan ke dosen wali**.
+3. Keluar, masuk sebagai **Dosen** → **Persetujuan KRS** → buka Rizky Pratama → **Setujui**.
+4. Masuk lagi sebagai Mahasiswa: KRS disetujui, **Jadwal Kuliah** dan dashboard terisi.
 
 ## Variabel lingkungan
 

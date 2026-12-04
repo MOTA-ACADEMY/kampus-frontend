@@ -43,6 +43,10 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
   Admin Prodi (satu prodi), lewat `user.adminScope`. Wewenang per master data diatur di
   field `access` pada `master-entities.ts`; aturannya di `src/lib/admin-scope.ts`
   (dipakai service tiruan untuk menolak 403 dan UI untuk menyembunyikan tombol).
+- **Perkuliahan** (kelas kuliah, KRS, KHS): data tiruan di `src/mocks/akademik/perkuliahan.ts`
+  (dibangkitkan dari master data), "database" mock di `src/services/akademik/perkuliahan.mock.ts`.
+  Aturan validasi KRS (batas SKS, bentrok, prasyarat, kuota) di `src/lib/krs-rules.ts`,
+  dipakai UI dan service.
 - Chart dashboard memakai token `--viz-*` di `src/style.css`; warna kategori mengikuti
   entitas (mis. status mahasiswa), bukan urutan.
 
@@ -50,6 +54,9 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
 - Data tiruan dipakai untuk presentasi ke klien. Perubahan disimpan di localStorage
   (`src/mocks/demo-store.ts`), dan bisa dikembalikan lewat menu user → "Reset data demo".
 - **Naikkan `DEMO_VERSION`** di `demo-store.ts` setiap kali data awal di `src/mocks` diubah.
+- Alur presentasi KRS: login mahasiswa `2023010045` (KRS awalnya belum diisi) → KRS →
+  aktifkan "Buka masa KRS (mode demo)" → pilih kelas → ajukan → login dosen wali
+  `198705122015041001` → Persetujuan KRS → setujui → jadwal & dashboard mahasiswa terisi.
 - Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `198705122015041001`.
 
 ## Bahasa

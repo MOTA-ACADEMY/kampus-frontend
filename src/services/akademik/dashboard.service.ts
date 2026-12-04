@@ -1,11 +1,11 @@
-import type { AdminDashboard, AgendaItem, DosenDashboard, MahasiswaDashboard, PeriodeRingkas } from '@/types/akademik'
+import type { AdminDashboard, AgendaItem, DosenDashboard, JadwalItem, KrsStatusLabel, MahasiswaDashboard, PeriodeRingkas } from '@/types/akademik'
+import type { KrsStatus } from '@/types/perkuliahan'
 import type { AdminScope, User } from '@/types/auth'
-import type { MasterRecord } from '@/types/master'
 import { USE_MOCK } from '@/config/site'
 import { allowedFakultasIds, allowedProdiIds, levelOf } from '@/lib/admin-scope'
-import { mockJadwal, mockKrsStatus, mockRiwayat, semesterKe } from '@/mocks/akademik/akademik-mahasiswa'
-import { ApiError, http, mockDelay } from '../http'
+import { http, mockDelay } from '../http'
 import { mockTable } from './master.service'
+import { db, dosenByUsername, khsMahasiswa, krsAktif, mahasiswaByNim, ringkasan, toView } from './perkuliahan.mock'
 
 /*
  * Kontrak endpoint backend (rencana):
@@ -15,6 +15,13 @@ import { mockTable } from './master.service'
  */
 
 const byId = (entity: string) => new Map(mockTable(entity).map(r => [r.id, r]))
+
+const statusLabel: Record<KrsStatus, KrsStatusLabel> = {
+  disetujui: 'Disetujui',
+  diajukan: 'Menunggu persetujuan',
+  draft: 'Draf',
+  ditolak: 'Ditolak',
+}
 const str = (v: unknown) => (v === undefined || v === null ? '' : String(v))
 
 function todayIso() {
@@ -65,10 +72,10 @@ export async function fetchAdminDashboard(scope?: AdminScope): Promise<AdminDash
 
   const krs = { disetujui: 0, menunggu: 0, belum: 0 }
   for (const m of bolehKrs) {
-    const s = mockKrsStatus(str(m.nim))
-    if (s === 'Disetujui')
+    const s = krsAktif(m.id)?.status
+    if (s === 'disetujui')
       krs.disetujui++
-    else if (s === 'Menunggu persetujuan')
+    else if (s === 'diajukan')
       krs.menunggu++
     else krs.belum++
   }
@@ -121,25 +128,41 @@ export async function fetchMahasiswaDashboard(user: User): Promise<MahasiswaDash
     return http<MahasiswaDashboard>('/akademik/dashboard/mahasiswa')
   await mockDelay(500)
 
-  const mhs = mockTable('mahasiswa').find(m => m.nim === user.username)
-  if (!mhs)
-    throw new ApiError('Data mahasiswa untuk akun ini tidak ditemukan.', 404)
-
+  const mhs = mahasiswaByNim(user.username)
   const periode = activePeriode()
   const prodi = byId('prodi').get(str(mhs.prodiId))
   const status = byId('status-mahasiswa').get(str(mhs.statusId))
-  const sem = periode ? semesterKe(Number(mhs.angkatan), periode.kode) : 1
-  const riwayat = mockRiwayat(mhs, periode?.kode ?? '20261')
-  const terakhir = [...riwayat].reverse().find(r => r.ips !== null)
-  const sksLulus = riwayat.reduce((s, r) => s + r.sks, 0)
-  const maksSks = Number(mockTable('beban-sks').find(b => terakhir?.ips != null && terakhir.ips >= Number(b.ipsMin) && terakhir.ips <= Number(b.ipsMax))?.maksSks ?? 24)
+  const r = ringkasan(mhs)
+  const riwayat = khsMahasiswa(mhs).map(s => ({
+    periodeKode: s.periodeKode,
+    periodeNama: s.periodeNama,
+    semesterKe: s.semesterKe,
+    status: s.status,
+    sks: s.sks,
+    ips: s.ips,
+    ipk: s.ipk,
+  }))
 
-  const jadwal = mockJadwal(mhs, sem, mockTable('mata-kuliah'), mockTable('ruang'), mockTable('sesi-kuliah'), mockTable('dosen'))
-  const krsStatus = mockKrsStatus(str(mhs.nim))
+  // Jadwal dari KRS yang sudah disetujui
+  const krs = krsAktif(mhs.id)
+  const kelas = krs ? toView(db.kelas.filter(k => krs.kelasIds.includes(k.id))) : []
+  const jadwal: JadwalItem[] = krs?.status === 'disetujui'
+    ? kelas.filter(k => k.hari).map(k => ({
+        hari: k.hari!,
+        mulai: k.mulai!,
+        selesai: k.selesai!,
+        kodeMk: k.kodeMk,
+        namaMk: k.namaMk,
+        sks: k.sks,
+        ruang: k.ruang ?? '-',
+        dosen: k.dosen.join(', '),
+        kelas: k.nama,
+      })).sort((a, b) => a.hari - b.hari || a.mulai.localeCompare(b.mulai))
+    : []
   const hari = new Date().getDay()
-  const jadwalHariIni = krsStatus === 'Disetujui' ? jadwal.filter(j => j.hari === hari) : []
+  const jadwalHariIni = jadwal.filter(j => j.hari === hari)
   let jadwalBerikutnya: MahasiswaDashboard['jadwalBerikutnya'] = null
-  if (krsStatus === 'Disetujui' && !jadwalHariIni.length && jadwal.length) {
+  if (!jadwalHariIni.length && jadwal.length) {
     for (let i = 1; i <= 7; i++) {
       const h = (hari + i) % 7
       const items = jadwal.filter(j => j.hari === h)
@@ -159,22 +182,22 @@ export async function fetchMahasiswaDashboard(user: User): Promise<MahasiswaDash
       prodi: str(prodi?.nama),
       jenjang: str(byId('jenjang').get(str(prodi?.jenjangId))?.nama),
       fakultas: str(byId('fakultas').get(str(prodi?.fakultasId))?.nama),
-      dosenWali: str(byId('dosen').get(str(mhs.dosenWaliId))?.nama) || '—',
+      dosenWali: r.dosenWali,
       status: str(status?.nama),
       statusKode: str(status?.kode),
       kelasProgram: str(byId('kelas-program').get(str(mhs.kelasProgramId))?.nama),
     },
     periode,
-    semesterKe: sem,
-    ipk: terakhir?.ipk ?? 0,
-    sksLulus,
+    semesterKe: r.semesterKe,
+    ipk: r.ipk,
+    sksLulus: r.sksLulus,
     sksTarget: 144,
     riwayat,
     krs: {
-      status: krsStatus,
-      sks: krsStatus === 'Belum diisi' ? 0 : jadwal.reduce((s, j) => s + j.sks, 0),
-      jumlahMk: krsStatus === 'Belum diisi' ? 0 : jadwal.length,
-      maksSks,
+      status: krs ? statusLabel[krs.status] : 'Belum diisi',
+      sks: kelas.reduce((s, k) => s + k.sks, 0),
+      jumlahMk: kelas.length,
+      maksSks: r.maksSks,
     },
     jadwalHariIni,
     jadwalBerikutnya,
@@ -187,9 +210,7 @@ export async function fetchDosenDashboard(user: User): Promise<DosenDashboard> {
     return http<DosenDashboard>('/akademik/dashboard/dosen')
   await mockDelay(400)
 
-  const dsn = mockTable('dosen').find((d: MasterRecord) => d.nip === user.username || d.nidn === user.username)
-  if (!dsn)
-    throw new ApiError('Data dosen untuk akun ini tidak ditemukan.', 404)
+  const dsn = dosenByUsername(user.username)
   const periode = activePeriode()
   const wali = mockTable('mahasiswa').filter(m => m.dosenWaliId === dsn.id)
   const aktif = wali.filter(m => m.statusId === 'st-a' || m.statusId === 'st-m')
@@ -205,7 +226,7 @@ export async function fetchDosenDashboard(user: User): Promise<DosenDashboard> {
     mahasiswaWali: {
       total: wali.length,
       aktif: aktif.length,
-      krsMenunggu: aktif.filter(m => mockKrsStatus(str(m.nim)) === 'Menunggu persetujuan').length,
+      krsMenunggu: aktif.filter(m => krsAktif(m.id)?.status === 'diajukan').length,
     },
     agenda: agenda(periode?.id),
   }

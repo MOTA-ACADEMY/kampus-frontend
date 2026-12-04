@@ -33,7 +33,7 @@ export const akademikNav: AkademikNavSection[] = [
     roles: ['admin'],
     items: [
       { key: 'master', label: 'Master Data', icon: 'database', description: 'Data induk akademik.', to: { name: 'akademik-master' } },
-      { key: 'kelas-kuliah', label: 'Kelas Kuliah & Jadwal', icon: 'calendar-clock', description: 'Penawaran mata kuliah per semester, dosen pengampu, ruang, kuota, dan jadwal. Menjadi dasar pengisian KRS.' },
+      { key: 'kelas-kuliah', label: 'Kelas Kuliah & Jadwal', icon: 'calendar-clock', to: { name: 'akademik-kelas' }, description: 'Penawaran mata kuliah per semester, dosen pengampu, ruang, kuota, dan jadwal. Menjadi dasar pengisian KRS.' },
       { key: 'rps', label: 'Manajemen RPS', icon: 'notebook-pen', description: 'Rencana Pembelajaran Semester: CPL yang dibebankan, CPMK, Sub-CPMK, rencana mingguan, dan bobot penilaian.' },
       { key: 'status-mahasiswa', label: 'Status Mahasiswa', icon: 'user-check', description: 'Proses cuti, aktif kembali, non-aktif, lulus, dan drop-out beserta riwayatnya.' },
       { key: 'kp-admin', label: 'Kerja Praktek', icon: 'folder-kanban', description: 'Verifikasi pengajuan KP, penetapan pembimbing, penjadwalan seminar, dan penguji.' },
@@ -46,9 +46,9 @@ export const akademikNav: AkademikNavSection[] = [
     items: [
       { key: 'profil', label: 'Profil & Riwayat Status', icon: 'id-card', description: 'Biodata, status mahasiswa saat ini, dan riwayat keaktifan per semester.' },
       { key: 'mata-kuliah-prodi', label: 'Mata Kuliah Prodi', icon: 'book-open-text', description: 'Daftar mata kuliah di kurikulum prodi Anda beserta prasyaratnya.' },
-      { key: 'krs', label: 'KRS', icon: 'clipboard-list', description: 'Pengisian Kartu Rencana Studi dan status persetujuan dosen wali.' },
-      { key: 'jadwal', label: 'Jadwal Kuliah', icon: 'calendar-days', description: 'Jadwal mingguan dari KRS yang sudah disetujui.' },
-      { key: 'khs', label: 'KHS & Transkrip', icon: 'file-spreadsheet', description: 'Kartu Hasil Studi per semester dan transkrip nilai kumulatif.' },
+      { key: 'krs', label: 'KRS', icon: 'clipboard-list', to: { name: 'akademik-krs' }, description: 'Pengisian Kartu Rencana Studi dan status persetujuan dosen wali.' },
+      { key: 'jadwal', label: 'Jadwal Kuliah', icon: 'calendar-days', to: { name: 'akademik-jadwal' }, description: 'Jadwal mingguan dari KRS yang sudah disetujui.' },
+      { key: 'khs', label: 'KHS & Transkrip', icon: 'file-spreadsheet', to: { name: 'akademik-khs' }, description: 'Kartu Hasil Studi per semester dan transkrip nilai kumulatif.' },
       { key: 'kp', label: 'Kerja Praktek', icon: 'briefcase', description: 'Pengajuan KP, bimbingan, pendaftaran seminar, dan unggah dokumen final.' },
       { key: 'angkatan', label: 'Teman Angkatan', icon: 'users-round', description: 'Daftar mahasiswa satu angkatan di prodi Anda.' },
       { key: 'dosen-prodi', label: 'Dosen Prodi', icon: 'presentation', description: 'Daftar dosen di program studi Anda.' },
@@ -60,7 +60,7 @@ export const akademikNav: AkademikNavSection[] = [
     roles: ['dosen'],
     items: [
       { key: 'mahasiswa-wali', label: 'Mahasiswa Wali', icon: 'users', description: 'Daftar mahasiswa bimbingan akademik Anda.' },
-      { key: 'persetujuan-krs', label: 'Persetujuan KRS', icon: 'clipboard-check', description: 'Tinjau dan setujui KRS mahasiswa wali.' },
+      { key: 'persetujuan-krs', label: 'Persetujuan KRS', icon: 'clipboard-check', to: { name: 'akademik-persetujuan-krs' }, description: 'Tinjau dan setujui KRS mahasiswa wali.' },
       { key: 'input-nilai', label: 'Input Nilai', icon: 'sigma', description: 'Input nilai komponen dan nilai akhir kelas yang Anda ampu.' },
       { key: 'bimbingan-kp', label: 'Bimbingan KP', icon: 'briefcase', description: 'Catatan bimbingan dan persetujuan seminar mahasiswa KP.' },
     ],

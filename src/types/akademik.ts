@@ -67,6 +67,8 @@ export interface JadwalItem {
   kelas: string
 }
 
+export type KrsStatusLabel = 'Disetujui' | 'Menunggu persetujuan' | 'Draf' | 'Ditolak' | 'Belum diisi'
+
 export interface MahasiswaDashboard {
   mahasiswa: {
     id: string
@@ -87,7 +89,7 @@ export interface MahasiswaDashboard {
   sksLulus: number
   sksTarget: number
   riwayat: RiwayatSemester[]
-  krs: { status: 'Disetujui' | 'Menunggu persetujuan' | 'Belum diisi', sks: number, jumlahMk: number, maksSks: number }
+  krs: { status: KrsStatusLabel, sks: number, jumlahMk: number, maksSks: number }
   jadwalHariIni: JadwalItem[]
   /** Kalau hari ini tidak ada kuliah, jadwal hari kuliah berikutnya */
   jadwalBerikutnya: { hari: number, items: JadwalItem[] } | null

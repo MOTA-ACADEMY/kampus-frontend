@@ -14,6 +14,8 @@ declare module 'vue-router' {
     roles?: UserRole[]
     /** Route tujuan bila peran tidak cocok */
     forbiddenRedirect?: string
+    /** Kunci menu (navigation.ts) untuk breadcrumb */
+    navKey?: string
   }
 }
 

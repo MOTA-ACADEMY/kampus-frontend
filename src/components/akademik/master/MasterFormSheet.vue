@@ -73,7 +73,7 @@ async function submit() {
 
 <template>
   <Sheet v-model:open="open">
-    <SheetContent class="w-full gap-0 p-0 sm:max-w-xl">
+    <SheetContent class="w-full gap-0 p-0 data-[side=right]:sm:max-w-xl">
       <SheetHeader class="border-b p-5">
         <SheetTitle>{{ readOnly ? `Detail ${entity.singular}` : record ? `Ubah ${entity.singular}` : `Tambah ${entity.singular}` }}</SheetTitle>
         <SheetDescription>{{ entity.description }}</SheetDescription>

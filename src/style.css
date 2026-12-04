@@ -144,6 +144,25 @@
     --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Cetak (KRS, KHS, jadwal): sembunyikan navigasi aplikasi */
+@media print {
+  [data-slot="sidebar"],
+  [data-slot="sidebar-gap"],
+  [data-slot="sidebar-container"],
+  header,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  [data-slot="sidebar-wrapper"],
+  [data-slot="sidebar-inset"] {
+    display: block !important;
+    margin: 0 !important;
+  }
+  body {
+    background: white;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

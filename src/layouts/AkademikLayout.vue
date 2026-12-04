@@ -41,6 +41,9 @@ const crumbs = computed<Crumb[]>(() => {
     case 'akademik-segera':
       list.push({ label: findNavItem(String(route.params.feature))?.label ?? 'Segera hadir' })
       break
+    default:
+      if (route.meta.navKey)
+        list.push({ label: findNavItem(route.meta.navKey)?.label ?? String(route.meta.title ?? '') })
   }
   return list
 })

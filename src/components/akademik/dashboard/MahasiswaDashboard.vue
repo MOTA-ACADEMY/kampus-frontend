@@ -117,10 +117,15 @@ const krsTone = computed(() => {
         <p class="mt-2 text-3xl font-semibold tracking-tight">
           {{ data.krs.sks }} <span class="text-base font-normal text-muted-foreground">SKS</span>
         </p>
-        <span class="mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium" :class="krsTone.cls">
-          <component :is="krsTone.icon" class="size-3.5" />
-          {{ data.krs.status }}
-        </span>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium" :class="krsTone.cls">
+            <component :is="krsTone.icon" class="size-3.5" />
+            {{ data.krs.status }}
+          </span>
+          <RouterLink v-if="data.krs.status !== 'Disetujui'" :to="{ name: 'akademik-krs' }" class="text-xs font-medium text-primary hover:underline">
+            {{ data.krs.status === 'Menunggu persetujuan' ? 'Lihat KRS' : 'Isi KRS' }} →
+          </RouterLink>
+        </div>
       </div>
     </div>
 
@@ -182,7 +187,7 @@ const krsTone = computed(() => {
             </p>
           </div>
           <Button variant="outline" size="sm" class="mt-4 w-full" as-child>
-            <RouterLink :to="{ name: 'akademik-segera', params: { feature: 'jadwal' } }">
+            <RouterLink :to="{ name: 'akademik-jadwal' }">
               Lihat jadwal mingguan
             </RouterLink>
           </Button>
