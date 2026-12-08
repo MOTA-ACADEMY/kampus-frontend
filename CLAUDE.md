@@ -60,9 +60,11 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
 - Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `198705122015041001`.
 
 ## Rencana backend
-- Catatan keputusan ada di `docs/rencana-backend.md`: **Laravel Rust**, satu backend untuk
-  semua aplikasi (monolit modular), **login lokal** (NIM/NIP + sandi), cookie sesi + CSRF
-  di domain yang sama. Jaga kontrak endpoint di `src/services/**` tetap sinkron dengan dokumen itu.
+- Backend di repo terpisah **`MOTA-ACADEMY/kampus_backend_rust`** (catatan di folder `docs/` repo itu):
+  **Laravel Rust**, satu backend untuk semua aplikasi (monolit modular), **login lokal**
+  (NIM/NIP + sandi), cookie sesi + CSRF di domain yang sama.
+- Kontrak endpoint di komentar `src/services/**` harus sinkron dengan `docs/kontrak-api.md`
+  di repo backend; ubah keduanya bersamaan. Ringkasan penyesuaian frontend: `docs/rencana-backend.md`.
 
 ## Bahasa
 - Teks UI memakai Bahasa Indonesia formal ("Anda").
