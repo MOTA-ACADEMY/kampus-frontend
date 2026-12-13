@@ -19,6 +19,7 @@ import { useAppsStore } from '@/stores/apps'
 import { useAuthStore } from '@/stores/auth'
 import { useKhsStore } from '@/stores/khs'
 import { useKrsStore } from '@/stores/krs'
+import { useMahasiswaAkademikStore } from '@/stores/mahasiswaAkademik'
 import { useMasterDataStore } from '@/stores/masterData'
 import DemoResetDialog from './DemoResetDialog.vue'
 
@@ -28,6 +29,7 @@ const akademikDashboard = useAkademikDashboardStore()
 const masterData = useMasterDataStore()
 const krsStore = useKrsStore()
 const khsStore = useKhsStore()
+const mahasiswaStore = useMahasiswaAkademikStore()
 const resetOpen = ref(false)
 const router = useRouter()
 
@@ -58,6 +60,7 @@ async function handleLogout() {
   masterData.reset()
   krsStore.reset()
   khsStore.reset()
+  mahasiswaStore.reset()
   toast.success('Anda telah keluar.')
   router.replace({ name: 'login' })
 }

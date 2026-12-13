@@ -63,8 +63,12 @@ Sudah bisa dicoba:
   secara langsung, simpan draf, ajukan ke dosen wali, batalkan pengajuan, cetak.
 - **Persetujuan KRS** (dosen wali): setujui atau kembalikan dengan catatan.
 - **Jadwal Kuliah** dan **KHS & Transkrip** (mahasiswa), termasuk cetak.
+- **Profil & Riwayat Status** (mahasiswa): data akademik & pribadi, ubah kontak sendiri,
+  kemajuan studi, dan riwayat status per semester.
+- **Mata Kuliah Prodi**, **Teman Angkatan** (hanya nama/NIM/kelas/status demi privasi),
+  **Dosen Prodi** (beserta kelas yang diampu), dan **Kalender Akademik**.
 
-Menu lain (RPS, Kerja Praktek, Profil, dst.) tampil dengan label *Segera*.
+Menu lain (RPS, Kerja Praktek, Status Mahasiswa, Input Nilai, dst.) tampil dengan label *Segera*.
 
 Admin punya tiga tingkat: **Universitas** (semua data), **Fakultas** (prodi di
 fakultasnya), dan **Prodi** (prodinya saja). Data referensi kampus (jenjang, periode,

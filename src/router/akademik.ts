@@ -57,6 +57,36 @@ export const akademikRoutes: RouteRecordRaw = {
       meta: { title: 'Persetujuan KRS', navKey: 'persetujuan-krs', roles: ['dosen'], forbiddenRedirect: 'akademik-dashboard' },
     },
     {
+      path: 'profil',
+      name: 'akademik-profil',
+      component: () => import('@/views/akademik/ProfilView.vue'),
+      meta: { title: 'Profil & Riwayat Status', navKey: 'profil', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'mata-kuliah-prodi',
+      name: 'akademik-mata-kuliah-prodi',
+      component: () => import('@/views/akademik/MataKuliahProdiView.vue'),
+      meta: { title: 'Mata Kuliah Prodi', navKey: 'mata-kuliah-prodi', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'angkatan',
+      name: 'akademik-angkatan',
+      component: () => import('@/views/akademik/TemanAngkatanView.vue'),
+      meta: { title: 'Teman Angkatan', navKey: 'angkatan', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'dosen-prodi',
+      name: 'akademik-dosen-prodi',
+      component: () => import('@/views/akademik/DosenProdiView.vue'),
+      meta: { title: 'Dosen Prodi', navKey: 'dosen-prodi', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'kalender',
+      name: 'akademik-kalender',
+      component: () => import('@/views/akademik/KalenderView.vue'),
+      meta: { title: 'Kalender Akademik', navKey: 'kalender', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
       path: 'segera/:feature',
       name: 'akademik-segera',
       component: () => import('@/views/akademik/ComingSoonView.vue'),

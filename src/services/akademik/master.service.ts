@@ -219,6 +219,20 @@ export async function countMaster(scope?: AdminScope): Promise<Record<string, nu
   return Object.fromEntries(masterEntities.map(e => [e.key, table(e.key).filter(r => inScope(e, r, scope)).length]))
 }
 
+/**
+ * Ubah sebagian kolom satu data tanpa cek wewenang admin (mode mock).
+ * Dipakai service lain yang punya aturan wewenang sendiri, mis. mahasiswa
+ * memperbarui kontaknya sendiri.
+ */
+export function mockPatch(entityKey: string, id: string, patch: Record<string, unknown>): MasterRecord {
+  const row = table(entityKey).find(r => r.id === id)
+  if (!row)
+    throw new ApiError('Data tidak ditemukan.', 404)
+  Object.assign(row, clone(patch))
+  persist()
+  return clone(row)
+}
+
 /** Akses baca langsung untuk service lain di modul akademik (mode mock). */
 export function mockTable(entityKey: string): readonly MasterRecord[] {
   return table(entityKey)
