@@ -68,7 +68,12 @@ Sudah bisa dicoba:
 - **Mata Kuliah Prodi**, **Teman Angkatan** (hanya nama/NIM/kelas/status demi privasi),
   **Dosen Prodi** (beserta kelas yang diampu), dan **Kalender Akademik**.
 
-Menu lain (RPS, Kerja Praktek, Status Mahasiswa, Input Nilai, dst.) tampil dengan label *Segera*.
+- **Kerja Praktek**: mahasiswa (pengajuan dengan cek persyaratan otomatis + unggah dokumen,
+  logbook bimbingan, daftar seminar, dokumen final), dosen pembimbing (setujui/revisi logbook,
+  setujui seminar), admin (setujui pengajuan & tetapkan pembimbing, jadwalkan seminar dengan
+  cek bentrok ruang/penguji, input nilai, verifikasi dokumen final).
+
+Menu lain (RPS, Status Mahasiswa, Monitoring, Input Nilai, dst.) tampil dengan label *Segera*.
 
 Admin punya tiga tingkat: **Universitas** (semua data), **Fakultas** (prodi di
 fakultasnya), dan **Prodi** (prodinya saja). Data referensi kampus (jenjang, periode,
@@ -86,6 +91,14 @@ Skenario demo KRS:
 2. Pilih kelas, perhatikan peringatan batas SKS / bentrok, lalu **Ajukan ke dosen wali**.
 3. Keluar, masuk sebagai **Dosen** → **Persetujuan KRS** → buka Rizky Pratama → **Setujui**.
 4. Masuk lagi sebagai Mahasiswa: KRS disetujui, **Jadwal Kuliah** dan dashboard terisi.
+
+Skenario demo Kerja Praktek (setelah KRS memuat MK Kerja Praktek, minimal sudah diajukan):
+1. **Mahasiswa** → **Kerja Praktek**: persyaratan akademik tercentang otomatis, unggah dokumen,
+   pilih instansi, isi topik & pembimbing lapangan → **Ajukan**.
+2. **Admin Prodi** → **Kerja Praktek** → tab *Perlu tindakan* → setujui & tetapkan pembimbing.
+   Di sana juga ada contoh KP lain untuk mencoba menjadwalkan seminar (coba ruang/jam yang
+   bentrok dengan kuliah), input nilai, dan verifikasi dokumen final.
+3. **Mahasiswa** mencatat bimbingan → **Dosen** → **Bimbingan KP** → setujui / minta revisi.
 
 ## Variabel lingkungan
 

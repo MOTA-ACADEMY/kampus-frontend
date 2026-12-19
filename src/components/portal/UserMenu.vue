@@ -18,6 +18,7 @@ import { useAkademikDashboardStore } from '@/stores/akademikDashboard'
 import { useAppsStore } from '@/stores/apps'
 import { useAuthStore } from '@/stores/auth'
 import { useKhsStore } from '@/stores/khs'
+import { useKpAdminStore, useKpBimbinganStore, useKpStore } from '@/stores/kp'
 import { useKrsStore } from '@/stores/krs'
 import { useMahasiswaAkademikStore } from '@/stores/mahasiswaAkademik'
 import { useMasterDataStore } from '@/stores/masterData'
@@ -30,6 +31,9 @@ const masterData = useMasterDataStore()
 const krsStore = useKrsStore()
 const khsStore = useKhsStore()
 const mahasiswaStore = useMahasiswaAkademikStore()
+const kpStore = useKpStore()
+const kpBimbingan = useKpBimbinganStore()
+const kpAdmin = useKpAdminStore()
 const resetOpen = ref(false)
 const router = useRouter()
 
@@ -61,6 +65,9 @@ async function handleLogout() {
   krsStore.reset()
   khsStore.reset()
   mahasiswaStore.reset()
+  kpStore.reset()
+  kpBimbingan.items = null
+  kpAdmin.items = null
   toast.success('Anda telah keluar.')
   router.replace({ name: 'login' })
 }

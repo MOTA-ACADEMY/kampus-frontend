@@ -57,6 +57,9 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
 - Alur presentasi KRS: login mahasiswa `2023010045` (KRS awalnya belum diisi) → KRS →
   aktifkan "Buka masa KRS (mode demo)" → pilih kelas → ajukan → login dosen wali
   `198705122015041001` → Persetujuan KRS → setujui → jadwal & dashboard mahasiswa terisi.
+- Kerja Praktek: data contoh di `src/mocks/akademik/kp.ts` (10 mahasiswa di berbagai tahap,
+  pembimbing kebanyakan dosen demo). Persyaratan dicek dari master "Persyaratan KP" di
+  `kp.service.ts` (`cekPersyaratan`); syarat "KRS memuat Kerja Praktek" butuh KRS demo diisi dulu.
 - Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `198705122015041001`.
 
 ## Rencana backend

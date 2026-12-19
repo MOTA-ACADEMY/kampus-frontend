@@ -87,6 +87,24 @@ export const akademikRoutes: RouteRecordRaw = {
       meta: { title: 'Kalender Akademik', navKey: 'kalender', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
     },
     {
+      path: 'kerja-praktek',
+      name: 'akademik-kp',
+      component: () => import('@/views/akademik/KpView.vue'),
+      meta: { title: 'Kerja Praktek', navKey: 'kp', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'kerja-praktek-admin',
+      name: 'akademik-kp-admin',
+      component: () => import('@/views/akademik/KpAdminView.vue'),
+      meta: { title: 'Kerja Praktek', navKey: 'kp-admin', roles: ['admin'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'bimbingan-kp',
+      name: 'akademik-bimbingan-kp',
+      component: () => import('@/views/akademik/BimbinganKpView.vue'),
+      meta: { title: 'Bimbingan KP', navKey: 'bimbingan-kp', roles: ['dosen'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
       path: 'segera/:feature',
       name: 'akademik-segera',
       component: () => import('@/views/akademik/ComingSoonView.vue'),

@@ -531,7 +531,7 @@ const instansiKp: MasterRecord[] = [
 ]
 
 const persyaratanKp: MasterRecord[] = [
-  { id: 'pkp-1', nama: 'Telah menempuh minimal 100 SKS', prodiId: 'prodi-ti', jenis: 'Akademik', nilai: '≥ 100 SKS', wajib: true },
+  { id: 'pkp-1', nama: 'Telah menempuh minimal 90 SKS', prodiId: 'prodi-ti', jenis: 'Akademik', nilai: '≥ 90 SKS', wajib: true },
   { id: 'pkp-2', nama: 'IPK minimal 2.50', prodiId: 'prodi-ti', jenis: 'Akademik', nilai: 'IPK ≥ 2.50', wajib: true },
   { id: 'pkp-3', nama: 'Lulus mata kuliah Rekayasa Perangkat Lunak', prodiId: 'prodi-ti', jenis: 'Akademik', nilai: 'Min. C', wajib: true },
   { id: 'pkp-4', nama: 'KRS semester berjalan memuat mata kuliah Kerja Praktek', prodiId: 'prodi-ti', jenis: 'Akademik', nilai: '', wajib: true },
