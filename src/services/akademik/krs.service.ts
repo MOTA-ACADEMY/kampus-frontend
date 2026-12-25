@@ -1,6 +1,7 @@
 import type { User } from '@/types/auth'
 import type { KelasKuliahView, Krs, KrsDetail, KrsIssue, KrsStatus, PenawaranMk, RingkasanAkademik } from '@/types/perkuliahan'
 import { USE_MOCK } from '@/config/site'
+import { waktuLokal } from '@/lib/format'
 import { cekRencana } from '@/lib/krs-rules'
 import { mkDitawarkan } from '@/mocks/akademik/perkuliahan'
 import { ApiError, http, mockDelay } from '../http'
@@ -33,7 +34,7 @@ import {
  */
 
 const str = (v: unknown) => (v === undefined || v === null ? '' : String(v))
-const now = () => new Date().toISOString().slice(0, 19)
+const now = waktuLokal
 
 function detail(mhsId: string): KrsDetail {
   const mhs = mockTable('mahasiswa').find(m => m.id === mhsId)!

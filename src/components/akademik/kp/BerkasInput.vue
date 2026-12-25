@@ -3,6 +3,7 @@ import type { BerkasKp } from '@/types/kp'
 import { FileText, Upload, X } from '@lucide/vue'
 import { useTemplateRef } from 'vue'
 import { Button } from '@/components/ui/button'
+import { waktuLokal } from '@/lib/format'
 
 /**
  * Pilih berkas (tiruan): hanya nama & ukuran yang disimpan.
@@ -32,7 +33,7 @@ function pilih(e: Event) {
     emit('error', `${f.name} melebihi batas ${ukuran(props.maks)}.`)
   }
   else {
-    model.value = { nama: f.name, ukuran: f.size, diunggah: new Date().toISOString().slice(0, 19) }
+    model.value = { nama: f.name, ukuran: f.size, diunggah: waktuLokal() }
   }
   ;(e.target as HTMLInputElement).value = ''
 }

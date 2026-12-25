@@ -1,5 +1,6 @@
 import type { BerkasKp, KerjaPraktek, KpTahap, LogbookEntry } from '@/types/kp'
 import type { MasterRecord } from '@/types/master'
+import { tanggalLokal } from '@/lib/format'
 import { DEMO_NIM, seeded } from './perkuliahan'
 
 /*
@@ -39,10 +40,10 @@ const topik = [
 
 const berkas = (nama: string, waktu: string, ukuran = 240_000): BerkasKp => ({ nama, ukuran, diunggah: waktu })
 
-function addDays(iso: string, days: number) {
+export function addDays(iso: string, days: number) {
   const d = new Date(`${iso}T00:00:00`)
   d.setDate(d.getDate() + days)
-  return d.toISOString().slice(0, 10)
+  return tanggalLokal(d)
 }
 
 function logbook(n: number, menunggu: number, start: string, rand: () => number): LogbookEntry[] {

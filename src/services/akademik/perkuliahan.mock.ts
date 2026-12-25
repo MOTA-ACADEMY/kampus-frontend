@@ -1,5 +1,6 @@
 import type { MasterRecord } from '@/types/master'
 import type { KelasKuliah, KelasKuliahView, Krs, KhsSemester, RingkasanAkademik } from '@/types/perkuliahan'
+import { tanggalLokal } from '@/lib/format'
 import { mockNilai, seedKelas, seedKrs, semesterKe } from '@/mocks/akademik/perkuliahan'
 import { loadDemo, saveDemo } from '@/mocks/demo-store'
 import { ApiError } from '../http'
@@ -167,7 +168,7 @@ export function krsAktif(mahasiswaId: string) {
 export function jendelaKrs() {
   const periode = periodeAktif()
   const kal = mockTable('kalender-akademik').filter(k => k.periodeId === periode.id && (k.kegiatan === 'Pengisian KRS' || k.kegiatan === 'Perubahan KRS'))
-  const today = new Date().toISOString().slice(0, 10)
+  const today = tanggalLokal()
   const mulai = kal.map(k => str(k.mulai)).sort()[0] ?? ''
   const selesai = kal.map(k => str(k.selesai)).sort().reverse()[0] ?? ''
   const bukaKalender = kal.some(k => today >= str(k.mulai) && today <= str(k.selesai))

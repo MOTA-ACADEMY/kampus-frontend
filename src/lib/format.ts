@@ -2,6 +2,18 @@
 
 export const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 
+const dua = (n: number) => String(n).padStart(2, '0')
+
+/** Tanggal lokal "YYYY-MM-DD" (jangan pakai toISOString: itu UTC, di Indonesia bisa meleset sehari). */
+export function tanggalLokal(d = new Date()) {
+  return `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`
+}
+
+/** Waktu lokal "YYYY-MM-DDTHH:mm:ss". */
+export function waktuLokal(d = new Date()) {
+  return `${tanggalLokal(d)}T${dua(d.getHours())}:${dua(d.getMinutes())}:${dua(d.getSeconds())}`
+}
+
 function parse(iso: string) {
   const [y, m, d] = iso.split('-').map(Number)
   return new Date(y!, (m ?? 1) - 1, d ?? 1)

@@ -68,4 +68,16 @@ export const mockAccounts: MockAccount[] = [
       identityLabel: 'NIP 198705122015041001',
     },
   },
+  {
+    // Pembimbing kedua: ujian Tugas Akhir butuh persetujuan semua pembimbing
+    password: 'password',
+    user: {
+      id: 'u-dosen-2',
+      username: '0403037121',
+      name: 'Agus Setiawan, S.Kom., M.T.',
+      email: 'agus.setiawan@kampus.ac.id',
+      roles: ['dosen'],
+      identityLabel: 'NIDN 0403037121',
+    },
+  },
 ]

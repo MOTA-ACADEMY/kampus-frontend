@@ -60,7 +60,13 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
 - Kerja Praktek: data contoh di `src/mocks/akademik/kp.ts` (10 mahasiswa di berbagai tahap,
   pembimbing kebanyakan dosen demo). Persyaratan dicek dari master "Persyaratan KP" di
   `kp.service.ts` (`cekPersyaratan`); syarat "KRS memuat Kerja Praktek" butuh KRS demo diisi dulu.
-- Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `198705122015041001`.
+- Tugas Akhir: aturan di `ta.service.ts`, data contoh di `src/mocks/akademik/ta.ts`. Batas minimal
+  (pembimbing, penguji, bimbingan, nilai lulus) dari master singleton `pengaturan-ta`. TU = peran admin.
+  Semua pembimbing harus menyetujui tiap ujian, karena itu ada dua akun dosen demo.
+- Jadwal seminar KP dan ujian TA dicek bentroknya bersama di `jadwal-ujian.mock.ts`.
+- Waktu/tanggal "sekarang" pakai `tanggalLokal()` / `waktuLokal()` (`src/lib/format.ts`), bukan `toISOString()`.
+- Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `198705122015041001`,
+  `0403037121` (dosen kedua).
 
 ## Rencana backend
 - Backend di repo terpisah **`MOTA-ACADEMY/kampus_backend_rust`** (catatan di folder `docs/` repo itu):

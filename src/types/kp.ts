@@ -23,6 +23,8 @@ export interface LogbookEntry {
   uraian: string
   status: 'menunggu' | 'disetujui' | 'revisi'
   catatanDosen?: string
+  /** Nama pembimbing yang dituju, bila pembimbing lebih dari satu (Tugas Akhir) */
+  pembimbing?: string
 }
 
 export interface KerjaPraktek {

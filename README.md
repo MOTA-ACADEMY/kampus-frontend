@@ -23,6 +23,7 @@ Buka http://localhost:5173. Akun demo (kata sandi `password`):
 | Admin Prodi (TI)  | `admin.ti`     | Semua (data Akademik hanya Teknik Informatika) |
 | Mahasiswa | `2023010045`         | Akademik, E-Learning, CBT, Keuangan        |
 | Dosen     | `198705122015041001` | Akademik, E-Learning, CBT, Dosen           |
+| Dosen 2 (pembimbing kedua tugas akhir) | `0403037121` | Akademik, E-Learning, CBT, Dosen |
 
 ## Struktur
 
@@ -34,7 +35,7 @@ src/
   services/     lapisan data: mock sekarang, http() ke backend nanti
   stores/       Pinia: auth (sesi login), apps (daftar aplikasi)
   composables/  logika UI yang dipakai ulang (pencarian aplikasi)
-  config/akademik/  menu, ikon, dan definisi 32 master data aplikasi Akademik
+  config/akademik/  menu, ikon, dan definisi 33 master data aplikasi Akademik
   router/       rute + guard login
   layouts/      kerangka halaman portal (header, footer)
   views/        LoginView, PortalView, AppPlaceholderView
@@ -50,8 +51,8 @@ src/
 
 Buka kartu **Akademik** di portal (`/app/akademik`). Isinya menyesuaikan peran:
 
-- **Admin**: dashboard statistik + 32 master data (institusi, periode, kurikulum,
-  dosen, mahasiswa, sarana, penilaian, kerja praktek) lengkap dengan tambah/ubah/hapus.
+- **Admin**: dashboard statistik + 33 master data (institusi, periode, kurikulum,
+  dosen, mahasiswa, sarana, penilaian, kerja praktek, tugas akhir) lengkap dengan tambah/ubah/hapus.
 - **Mahasiswa**: dashboard IPK, SKS, KRS, jadwal hari ini, dan agenda akademik.
 - **Dosen**: ringkasan mahasiswa wali dan agenda.
 
@@ -72,6 +73,12 @@ Sudah bisa dicoba:
   logbook bimbingan, daftar seminar, dokumen final), dosen pembimbing (setujui/revisi logbook,
   setujui seminar), admin (setujui pengajuan & tetapkan pembimbing, jadwalkan seminar dengan
   cek bentrok ruang/penguji, input nilai, verifikasi dokumen final).
+- **Tugas Akhir** (skripsi / tesis / disertasi, mengikuti jenjang prodi): mahasiswa mengajukan
+  judul, latar belakang, deskripsi, dan pembimbing; admin/TU menyetujui; bimbingan; ujian
+  proposal → seminar hasil → ujian akhir (tiap ujian disetujui semua pembimbing, dijadwalkan
+  dengan cek bentrok, tidak lulus = mengulang); lalu dokumen final. Jumlah minimal pembimbing,
+  penguji, bimbingan, dan nilai lulus diatur di Master Data → **Pengaturan Tugas Akhir**
+  (hanya Admin Universitas).
 
 Menu lain (RPS, Status Mahasiswa, Monitoring, Input Nilai, dst.) tampil dengan label *Segera*.
 
@@ -99,6 +106,16 @@ Skenario demo Kerja Praktek (setelah KRS memuat MK Kerja Praktek, minimal sudah 
    Di sana juga ada contoh KP lain untuk mencoba menjadwalkan seminar (coba ruang/jam yang
    bentrok dengan kuliah), input nilai, dan verifikasi dokumen final.
 3. **Mahasiswa** mencatat bimbingan → **Dosen** → **Bimbingan KP** → setujui / minta revisi.
+
+Skenario demo Tugas Akhir:
+1. **Mahasiswa** → **Tugas Akhir**: isi judul, latar belakang, deskripsi, pilih pembimbing
+   *Dr. Siti Rahmawati* dan *Agus Setiawan* (keduanya punya akun demo) → **Ajukan judul**.
+2. **Admin Prodi** → **Tugas Akhir** → *Perlu tindakan* → setujui judul & pembimbing.
+3. **Mahasiswa** mencatat 3 bimbingan → **Dosen** / **Dosen 2** → **Bimbingan Tugas Akhir** → setujui.
+4. **Mahasiswa** daftar ujian proposal → kedua dosen setujui → **Admin Prodi** jadwalkan & input hasil.
+   Ulangi untuk seminar hasil dan ujian skripsi, lalu unggah dokumen final.
+
+Untuk presentasi singkat, masuk sebagai **Admin Fakultas**: sudah ada contoh di setiap tahap.
 
 ## Variabel lingkungan
 

@@ -553,6 +553,11 @@ const templateDokumen: MasterRecord[] = [
   { id: 'tpl-9', nama: 'Lembar Pengesahan Laporan KP', tahap: 'Dokumen Final', format: 'DOCX', berkas: 'KP-09_lembar_pengesahan.docx', keterangan: '' },
 ]
 
+// ===================== TUGAS AKHIR =====================
+const pengaturanTa: MasterRecord[] = [
+  { id: 'pengaturan-ta', minPembimbing: 2, minPenguji: 2, minBimbinganProposal: 3, minBimbinganHasil: 3, minBimbinganAkhir: 3, nilaiLulus: 55 },
+]
+
 export const masterSeed: Record<string, MasterRecord[]> = {
   'perguruan-tinggi': perguruanTinggi,
   'jenjang': jenjang,
@@ -586,4 +591,5 @@ export const masterSeed: Record<string, MasterRecord[]> = {
   'instansi-kp': instansiKp,
   'persyaratan-kp': persyaratanKp,
   'template-dokumen': templateDokumen,
+  'pengaturan-ta': pengaturanTa,
 }

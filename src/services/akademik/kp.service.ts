@@ -3,11 +3,12 @@ import type { BerkasKp, KerjaPraktek, KpView, LogbookEntry, PersyaratanStatus } 
 import type { MasterRecord } from '@/types/master'
 import { USE_MOCK } from '@/config/site'
 import { allowedProdiIds } from '@/lib/admin-scope'
-import { bentrok, toMinutes } from '@/lib/jadwal'
-import { seedKp } from '@/mocks/akademik/kp'
-import { loadDemo, saveDemo } from '@/mocks/demo-store'
+import { waktuLokal } from '@/lib/format'
+import { toMinutes } from '@/lib/jadwal'
 import { DOKUMEN_FINAL } from '@/types/kp'
 import { ApiError, http, mockDelay } from '../http'
+import { cekBentrokUjian } from './jadwal-ujian.mock'
+import { db, persist } from './kp.mock'
 import { mockTable } from './master.service'
 import { clone, db as perkuliahan, dosenByUsername, krsAktif, mahasiswaByNim, nilaiTerbaik, periodeAktif, ringkasan } from './perkuliahan.mock'
 
@@ -41,11 +42,7 @@ export const MINIMAL_BIMBINGAN = 8
 
 const str = (v: unknown) => (v === undefined || v === null ? '' : String(v))
 const byId = (entity: string) => new Map(mockTable(entity).map(r => [r.id, r]))
-const now = () => new Date().toISOString().slice(0, 19)
-
-const DEMO_KEY = 'akademik.kp'
-const db = loadDemo<{ kp: KerjaPraktek[] }>(DEMO_KEY, () => ({ kp: seedKp(mockTable, periodeAktif()) }))
-const persist = () => saveDemo(DEMO_KEY, db)
+const now = waktuLokal
 
 function log(kp: KerjaPraktek, oleh: string, aksi: string, catatan?: string) {
   kp.riwayat.push({ waktu: now(), oleh, aksi, catatan: catatan?.trim() || undefined })
@@ -475,12 +472,6 @@ export async function putuskanPengajuan(scope: AdminScope | undefined, kpId: str
   return toView(kp)
 }
 
-/** Hari (1=Senin … 6=Sabtu, 7=Minggu) dari tanggal ISO. */
-function hariDari(iso: string) {
-  const d = new Date(`${iso}T00:00:00`).getDay()
-  return d === 0 ? 7 : d
-}
-
 export async function jadwalkanSeminar(scope: AdminScope | undefined, kpId: string, jadwal: { tanggal: string, mulai: string, selesai: string, ruangId: string, pengujiIds: string[] }): Promise<KpView> {
   if (!USE_MOCK)
     return http<KpView>(`/akademik/kp/${kpId}/seminar/jadwal`, { method: 'POST', body: JSON.stringify(jadwal) })
@@ -497,35 +488,7 @@ export async function jadwalkanSeminar(scope: AdminScope | undefined, kpId: stri
   if (kp.pembimbingId && jadwal.pengujiIds.includes(kp.pembimbingId))
     throw new ApiError('Dosen pembimbing tidak boleh menjadi penguji.', 422)
 
-  const dosen = byId('dosen')
-  const ruang = byId('ruang').get(jadwal.ruangId)
-  const slot = { hari: 1, mulai: jadwal.mulai, selesai: jadwal.selesai }
-  // Bentrok dengan seminar lain di tanggal yang sama
-  for (const lain of db.kp) {
-    const j = lain.seminar.jadwal
-    if (lain.id === kp.id || !j || j.tanggal !== jadwal.tanggal || lain.seminar.status === 'selesai')
-      continue
-    if (!bentrok(slot, { hari: 1, mulai: j.mulai, selesai: j.selesai }))
-      continue
-    if (j.ruangId === jadwal.ruangId)
-      throw new ApiError(`Ruang ${str(ruang?.kode)} sudah dipakai seminar lain pada ${j.mulai}–${j.selesai}.`, 409, 'CONFLICT')
-    const sama = jadwal.pengujiIds.find(id => j.pengujiIds.includes(id) || lain.pembimbingId === id)
-    if (sama)
-      throw new ApiError(`${str(dosen.get(sama)?.nama)} sudah terjadwal di seminar lain pada ${j.mulai}–${j.selesai}.`, 409, 'CONFLICT')
-  }
-  // Bentrok dengan kelas kuliah mingguan di hari yang sama
-  const hari = hariDari(jadwal.tanggal)
-  const kelasSlot = { hari, mulai: jadwal.mulai, selesai: jadwal.selesai }
-  for (const k of perkuliahan.kelas) {
-    if (!k.hari || !bentrok(k, kelasSlot))
-      continue
-    const mk = byId('mata-kuliah').get(k.mataKuliahId)
-    if (k.ruangId === jadwal.ruangId)
-      throw new ApiError(`Ruang ${str(ruang?.kode)} dipakai kuliah ${str(mk?.nama)} kelas ${k.nama} pada jam itu.`, 409, 'CONFLICT')
-    const sama = jadwal.pengujiIds.find(id => k.dosenIds.includes(id))
-    if (sama)
-      throw new ApiError(`${str(dosen.get(sama)?.nama)} sedang mengajar ${str(mk?.nama)} kelas ${k.nama} pada jam itu.`, 409, 'CONFLICT')
-  }
+  cekBentrokUjian({ ...jadwal, kecuali: kp.id, dosenIds: [...jadwal.pengujiIds, ...(kp.pembimbingId ? [kp.pembimbingId] : [])] })
   const ulang = kp.seminar.status === 'dijadwalkan'
   kp.seminar.jadwal = clone(jadwal)
   kp.seminar.status = 'dijadwalkan'

@@ -40,6 +40,7 @@ const demoAccounts = [
   { label: 'Admin Prodi', username: 'admin.ti' },
   { label: 'Mahasiswa', username: '2023010045' },
   { label: 'Dosen', username: '198705122015041001' },
+  { label: 'Dosen 2', username: '0403037121' },
 ]
 
 function fillDemo(username: string) {

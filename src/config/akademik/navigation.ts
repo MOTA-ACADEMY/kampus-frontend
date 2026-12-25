@@ -37,6 +37,7 @@ export const akademikNav: AkademikNavSection[] = [
       { key: 'rps', label: 'Manajemen RPS', icon: 'notebook-pen', description: 'Rencana Pembelajaran Semester: CPL yang dibebankan, CPMK, Sub-CPMK, rencana mingguan, dan bobot penilaian.' },
       { key: 'status-mahasiswa', label: 'Status Mahasiswa', icon: 'user-check', description: 'Proses cuti, aktif kembali, non-aktif, lulus, dan drop-out beserta riwayatnya.' },
       { key: 'kp-admin', label: 'Kerja Praktek', icon: 'folder-kanban', to: { name: 'akademik-kp-admin' }, description: 'Verifikasi pengajuan KP, penetapan pembimbing, penjadwalan seminar, dan penguji.' },
+      { key: 'ta-admin', label: 'Tugas Akhir', icon: 'graduation-cap', to: { name: 'akademik-ta-admin' }, description: 'Persetujuan judul, penetapan pembimbing, jadwal dan hasil ujian, serta verifikasi dokumen final.' },
       { key: 'monitoring', label: 'Monitoring KRS & Nilai', icon: 'monitor-check', description: 'Pantau mahasiswa yang belum KRS, KRS yang belum disetujui, dan nilai yang belum masuk.' },
     ],
   },
@@ -50,6 +51,7 @@ export const akademikNav: AkademikNavSection[] = [
       { key: 'jadwal', label: 'Jadwal Kuliah', icon: 'calendar-days', to: { name: 'akademik-jadwal' }, description: 'Jadwal mingguan dari KRS yang sudah disetujui.' },
       { key: 'khs', label: 'KHS & Transkrip', icon: 'file-spreadsheet', to: { name: 'akademik-khs' }, description: 'Kartu Hasil Studi per semester dan transkrip nilai kumulatif.' },
       { key: 'kp', label: 'Kerja Praktek', icon: 'briefcase', to: { name: 'akademik-kp' }, description: 'Pengajuan KP, bimbingan, pendaftaran seminar, dan unggah dokumen final.' },
+      { key: 'ta', label: 'Tugas Akhir', icon: 'graduation-cap', to: { name: 'akademik-ta' }, description: 'Pengajuan judul, bimbingan, ujian proposal hingga ujian akhir, dan dokumen final.' },
       { key: 'angkatan', label: 'Teman Angkatan', icon: 'users-round', to: { name: 'akademik-angkatan' }, description: 'Daftar mahasiswa satu angkatan di prodi Anda.' },
       { key: 'dosen-prodi', label: 'Dosen Prodi', icon: 'presentation', to: { name: 'akademik-dosen-prodi' }, description: 'Daftar dosen di program studi Anda.' },
       { key: 'kalender', label: 'Kalender Akademik', icon: 'calendar-range', to: { name: 'akademik-kalender' }, description: 'Jadwal kegiatan akademik semester berjalan.' },
@@ -63,6 +65,7 @@ export const akademikNav: AkademikNavSection[] = [
       { key: 'persetujuan-krs', label: 'Persetujuan KRS', icon: 'clipboard-check', to: { name: 'akademik-persetujuan-krs' }, description: 'Tinjau dan setujui KRS mahasiswa wali.' },
       { key: 'input-nilai', label: 'Input Nilai', icon: 'sigma', description: 'Input nilai komponen dan nilai akhir kelas yang Anda ampu.' },
       { key: 'bimbingan-kp', label: 'Bimbingan KP', icon: 'briefcase', to: { name: 'akademik-bimbingan-kp' }, description: 'Catatan bimbingan dan persetujuan seminar mahasiswa KP.' },
+      { key: 'bimbingan-ta', label: 'Bimbingan Tugas Akhir', icon: 'graduation-cap', to: { name: 'akademik-bimbingan-ta' }, description: 'Catatan bimbingan dan persetujuan ujian mahasiswa tugas akhir.' },
     ],
   },
 ]

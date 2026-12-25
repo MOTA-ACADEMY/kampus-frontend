@@ -86,7 +86,7 @@ const groups = computed(() => {
               </p>
               <Skeleton v-if="!counts" class="h-4 w-6" />
               <span v-else class="mt-px shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                {{ e.singleton ? 'Profil' : `${counts[e.key] ?? 0} data` }}
+                {{ e.singleton ? (e.singletonLabel ?? 'Profil') : `${counts[e.key] ?? 0} data` }}
               </span>
             </div>
             <p class="mt-1 line-clamp-2 text-xs text-muted-foreground">

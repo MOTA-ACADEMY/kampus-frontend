@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import type { KpView } from '@/types/kp'
 import { CircleCheck, Hourglass, UserRound } from '@lucide/vue'
 import { computed } from 'vue'
 
-/** Status ringkas KP + siapa yang sedang ditunggu (ikon + teks). */
-const props = defineProps<{ kp: KpView, untuk?: 'mahasiswa' | 'pembimbing' | 'admin' }>()
+/** Status ringkas KP / Tugas Akhir + siapa yang sedang ditunggu (ikon + teks). */
+const props = defineProps<{ kp: { tahap: string, menunggu: string | null, ringkasStatus: string }, untuk?: 'mahasiswa' | 'pembimbing' | 'admin' }>()
 
 const cls = computed(() => {
   if (props.kp.tahap === 'selesai')

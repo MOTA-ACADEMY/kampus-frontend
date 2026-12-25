@@ -105,6 +105,24 @@ export const akademikRoutes: RouteRecordRaw = {
       meta: { title: 'Bimbingan KP', navKey: 'bimbingan-kp', roles: ['dosen'], forbiddenRedirect: 'akademik-dashboard' },
     },
     {
+      path: 'tugas-akhir',
+      name: 'akademik-ta',
+      component: () => import('@/views/akademik/TugasAkhirView.vue'),
+      meta: { title: 'Tugas Akhir', navKey: 'ta', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'tugas-akhir-admin',
+      name: 'akademik-ta-admin',
+      component: () => import('@/views/akademik/TugasAkhirAdminView.vue'),
+      meta: { title: 'Tugas Akhir', navKey: 'ta-admin', roles: ['admin'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'bimbingan-ta',
+      name: 'akademik-bimbingan-ta',
+      component: () => import('@/views/akademik/BimbinganTaView.vue'),
+      meta: { title: 'Bimbingan Tugas Akhir', navKey: 'bimbingan-ta', roles: ['dosen'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
       path: 'segera/:feature',
       name: 'akademik-segera',
       component: () => import('@/views/akademik/ComingSoonView.vue'),

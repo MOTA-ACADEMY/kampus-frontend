@@ -17,6 +17,7 @@ export const masterGroups: MasterGroup[] = [
   { key: 'perkuliahan', label: 'Sarana Perkuliahan', description: 'Gedung, ruang, dan sesi jam kuliah.', icon: 'door-open' },
   { key: 'penilaian', label: 'Penilaian', description: 'Skala nilai, komponen nilai, beban SKS, dan predikat lulus.', icon: 'clipboard-check' },
   { key: 'kerja-praktek', label: 'Kerja Praktek', description: 'Instansi mitra, persyaratan, dan template dokumen KP.', icon: 'building' },
+  { key: 'tugas-akhir', label: 'Tugas Akhir', description: 'Aturan umum skripsi, tesis, dan disertasi.', icon: 'graduation-cap' },
 ]
 
 // ---------- helper kecil supaya definisi field ringkas ----------
@@ -679,6 +680,28 @@ export const masterEntities: MasterEntity[] = [
       { key: 'format', label: 'Format', type: 'select', table: true, options: opts('DOCX', 'PDF', 'XLSX') },
       { key: 'berkas', label: 'Nama berkas', type: 'text', table: true, span: 2 },
       ket(),
+    ],
+  },
+
+  // ===================== TUGAS AKHIR =====================
+  {
+    key: 'pengaturan-ta',
+    group: 'tugas-akhir',
+    label: 'Pengaturan Tugas Akhir',
+    singular: 'Pengaturan Tugas Akhir',
+    description: 'Berlaku untuk semua prodi. Perubahan dipakai pada pengajuan dan pendaftaran ujian berikutnya.',
+    icon: 'scale',
+    singleton: true,
+    singletonLabel: 'Pengaturan',
+    displayField: 'id',
+    searchFields: [],
+    fields: [
+      { key: 'minPembimbing', label: 'Minimal dosen pembimbing', type: 'number', required: true, min: 1, max: 5 },
+      { key: 'minPenguji', label: 'Minimal dosen penguji per ujian', type: 'number', required: true, min: 1, max: 6 },
+      { key: 'minBimbinganProposal', label: 'Minimal bimbingan sebelum ujian proposal', type: 'number', required: true, min: 0, max: 30 },
+      { key: 'minBimbinganHasil', label: 'Minimal bimbingan sebelum seminar hasil', type: 'number', required: true, min: 0, max: 30, help: 'Dihitung sejak lulus ujian proposal.' },
+      { key: 'minBimbinganAkhir', label: 'Minimal bimbingan sebelum ujian akhir', type: 'number', required: true, min: 0, max: 30, help: 'Ujian skripsi/tesis/disertasi. Dihitung sejak lulus seminar hasil.' },
+      { key: 'nilaiLulus', label: 'Nilai minimal lulus ujian (0–100)', type: 'number', required: true, min: 0, max: 100 },
     ],
   },
 ]

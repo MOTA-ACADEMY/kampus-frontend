@@ -33,7 +33,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { formatTanggal } from '@/lib/format'
+import { formatTanggal, tanggalLokal } from '@/lib/format'
 import { useKpStore } from '@/stores/kp'
 import { DOKUMEN_FINAL } from '@/types/kp'
 
@@ -42,7 +42,7 @@ onMounted(() => store.load())
 
 const d = computed(() => store.data)
 const kp = computed(() => d.value?.kp ?? null)
-const today = new Date().toISOString().slice(0, 10)
+const today = tanggalLokal()
 
 // ======================== 1. PENGAJUAN ========================
 const bisaIsiPengajuan = computed(() => !kp.value || (kp.value.tahap === 'pengajuan' && (kp.value.pengajuan.status === 'draft' || kp.value.pengajuan.status === 'ditolak')))

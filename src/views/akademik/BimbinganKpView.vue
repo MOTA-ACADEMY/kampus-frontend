@@ -147,7 +147,7 @@ async function putuskanSeminar(setuju: boolean) {
     </PageState>
 
     <Sheet v-model:open="open">
-      <SheetContent class="w-full gap-0 p-0 data-[side=right]:sm:max-w-2xl">
+      <SheetContent class="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
         <template v-if="aktif">
           <SheetHeader class="border-b p-5">
             <SheetTitle>{{ aktif.mahasiswa.nama }}</SheetTitle>

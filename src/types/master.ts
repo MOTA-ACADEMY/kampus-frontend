@@ -66,6 +66,7 @@ export type MasterGroupKey =
   | 'perkuliahan'
   | 'penilaian'
   | 'kerja-praktek'
+  | 'tugas-akhir'
 
 export interface MasterGroup {
   key: MasterGroupKey
@@ -110,6 +111,8 @@ export interface MasterEntity {
   defaultSort?: { key: string, dir: 'asc' | 'desc' }
   /** Entitas berisi satu data saja (mis. profil perguruan tinggi) */
   singleton?: boolean
+  /** Label di halaman indeks untuk entitas singleton. Default "Profil". */
+  singletonLabel?: string
   access?: MasterAccess
 }
 
