@@ -10,7 +10,8 @@ import { UJIAN_TA } from '@/types/ta'
 import { ApiError, http, mockDelay } from '../http'
 import { cekBentrokUjian } from './jadwal-ujian.mock'
 import { mockTable } from './master.service'
-import { clone, dosenByUsername, mahasiswaByNim, periodeAktif, ringkasan } from './perkuliahan.mock'
+import { ringkasan } from './nilai.mock'
+import { clone, dosenByUsername, mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
 import { db, persist } from './ta.mock'
 
 /*

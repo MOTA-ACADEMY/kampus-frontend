@@ -3,7 +3,8 @@ import type { KhsSemester, NilaiMk, RingkasanAkademik } from '@/types/perkuliaha
 import { USE_MOCK } from '@/config/site'
 import { http, mockDelay } from '../http'
 import { mockTable } from './master.service'
-import { khsMahasiswa, mahasiswaByNim, nilaiTerbaik, periodeAktif, ringkasan } from './perkuliahan.mock'
+import { khsLengkap, nilaiTerbaikLengkap, ringkasan } from './nilai.mock'
+import { mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
 
 /*
  * Kontrak endpoint backend (rencana), mahasiswa dari token:
@@ -29,7 +30,7 @@ export async function fetchKhs(user: User): Promise<KhsData> {
   await mockDelay(450)
   const mhs = mahasiswaByNim(user.username)
   const periode = periodeAktif()
-  const transkrip = [...nilaiTerbaik(mhs).values()].sort((a, b) => a.semester - b.semester || a.kode.localeCompare(b.kode))
+  const transkrip = [...nilaiTerbaikLengkap(mhs).values()].sort((a, b) => a.semester - b.semester || a.kode.localeCompare(b.kode))
   const totalSks = transkrip.reduce((s, n) => s + n.sks, 0)
   const totalMutu = transkrip.reduce((s, n) => s + n.sks * n.bobot, 0)
   const ipk = totalSks ? Math.round((totalMutu / totalSks) * 100) / 100 : 0
@@ -37,7 +38,7 @@ export async function fetchKhs(user: User): Promise<KhsData> {
   const inputNilai = mockTable('kalender-akademik').find(k => k.periodeId === periode.id && k.kegiatan === 'Input Nilai')
   return {
     ringkasan: ringkasan(mhs),
-    semester: khsMahasiswa(mhs),
+    semester: khsLengkap(mhs),
     transkrip,
     totalSks,
     totalMutu: Math.round(totalMutu * 100) / 100,

@@ -493,7 +493,7 @@ function unduh(nama: string) {
                     Kerja Praktek selesai
                   </p>
                   <p class="text-sm text-muted-foreground">
-                    Nilai akhir {{ kp.nilaiAkhir?.huruf }} ({{ kp.nilaiAkhir?.angka }}) akan tercantum di KHS setelah periode ditutup.
+                    Nilai akhir {{ kp.nilaiAkhir?.huruf }} ({{ kp.nilaiAkhir?.angka }}) tercantum di KHS bila Kerja Praktek ada di KRS semester ini.
                   </p>
                 </div>
               </CardContent>

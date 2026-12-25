@@ -397,7 +397,9 @@ for (const p of prodiDefs) {
       const nimSeq = p.id === 'prodi-ti' && angkatan === 2023 && i === 1 ? 45 : i
       const nim = `${angkatan}${p.nimKode}${pad(nimSeq, 4)}`
       const isRizky = nim === '2023010045'
-      const nm = isRizky ? 'Rizky Pratama' : `${pick(jk === 'L' ? namaDepanL : namaDepanP)} ${pick(namaBelakang)}`
+      const acak = isRizky ? '' : `${pick(jk === 'L' ? namaDepanL : namaDepanP)} ${pick(namaBelakang)}`
+      // Nama akun demo jangan dipakai mahasiswa lain
+      const nm = isRizky ? 'Rizky Pratama' : acak === 'Rizky Pratama' ? 'Rizky Ramadhan' : acak
       // Sebaran status yang realistis: angkatan lama sebagian lulus/cuti/non-aktif
       const r = rand()
       let statusId = 'st-a'

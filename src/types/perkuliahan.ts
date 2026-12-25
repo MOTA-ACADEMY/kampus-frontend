@@ -83,6 +83,8 @@ export interface KhsSemester {
   ips: number | null
   sksKumulatif: number
   ipk: number | null
+  /** Hanya semester berjalan: MK di KRS yang nilainya belum terbit (IPS masih sementara bila tidak kosong) */
+  belumTerbit?: { mataKuliahId: string, kode: string, nama: string, sks: number }[]
 }
 
 /** Ringkasan akademik satu mahasiswa untuk halaman KRS/KHS & persetujuan dosen wali. */

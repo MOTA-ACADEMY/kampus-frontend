@@ -12,7 +12,8 @@ import type {
 import { USE_MOCK } from '@/config/site'
 import { ApiError, http, mockDelay } from '../http'
 import { mockPatch, mockTable } from './master.service'
-import { db, khsMahasiswa, krsAktif, mahasiswaByNim, nilaiTerbaik, periodeAktif, ringkasan } from './perkuliahan.mock'
+import { khsBerjalan, nilaiTerbaikLengkap, ringkasan } from './nilai.mock'
+import { db, khsMahasiswa, krsAktif, mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
 
 /*
  * Halaman-halaman mahasiswa (data dari sesi; mahasiswa hanya melihat datanya sendiri
@@ -57,6 +58,8 @@ function buildProfil(nim: string): ProfilMahasiswa {
   }))
   // Periode berjalan: status dari data induk, SKS dari KRS
   const krs = krsAktif(mhs.id)
+  const berjalan = khsBerjalan(mhs)
+  const jumlahMk = (berjalan?.nilai.length ?? 0) + (berjalan?.belumTerbit?.length ?? 0)
   const sksKrs = krs ? db.kelas.filter(k => krs.kelasIds.includes(k.id)).reduce((s, k) => s + Number(byId('mata-kuliah').get(k.mataKuliahId)?.sks ?? 0), 0) : 0
   riwayat.push({
     semesterKe: r.semesterKe,
@@ -65,9 +68,9 @@ function buildProfil(nim: string): ProfilMahasiswa {
     status: str(status?.nama),
     berjalan: true,
     sks: sksKrs,
-    ips: null,
-    ipk: null,
-    keterangan: !krs ? 'KRS belum diisi' : krs.status === 'disetujui' ? 'KRS disetujui' : krs.status === 'diajukan' ? 'KRS menunggu persetujuan' : 'KRS masih draf',
+    ips: berjalan?.ips ?? null,
+    ipk: berjalan?.nilai.length ? berjalan.ipk : null,
+    keterangan: berjalan?.nilai.length ? `Nilai terbit ${berjalan.nilai.length} dari ${jumlahMk} mata kuliah` : !krs ? 'KRS belum diisi' : krs.status === 'disetujui' ? 'KRS disetujui' : krs.status === 'diajukan' ? 'KRS menunggu persetujuan' : 'KRS masih draf',
   })
 
   return {
@@ -134,7 +137,8 @@ export async function fetchKurikulum(user: User): Promise<KurikulumProdi> {
   if (!kurikulum)
     throw new ApiError('Kurikulum aktif untuk prodi Anda belum ditetapkan.', 404)
   const mkById = byId('mata-kuliah')
-  const best = nilaiTerbaik(mhs)
+  const best = nilaiTerbaikLengkap(mhs)
+  const terbit = new Set(khsBerjalan(mhs)?.nilai.map(n => n.mataKuliahId))
   const krs = krsAktif(mhs.id)
   const diambil = new Set(krs ? db.kelas.filter(k => krs.kelasIds.includes(k.id)).map(k => k.mataKuliahId) : [])
 
@@ -143,7 +147,7 @@ export async function fetchKurikulum(user: User): Promise<KurikulumProdi> {
     .sort((a, b) => Number(a.semester) - Number(b.semester) || str(a.kode).localeCompare(str(b.kode)))
     .map((mk) => {
       const n = best.get(mk.id)
-      const status = diambil.has(mk.id) ? 'diambil' : n ? (n.lulus ? 'lulus' : 'mengulang') : 'belum'
+      const status = diambil.has(mk.id) && !terbit.has(mk.id) ? 'diambil' : n ? (n.lulus ? 'lulus' : 'mengulang') : 'belum'
       return {
         id: mk.id,
         kode: str(mk.kode),

@@ -80,7 +80,11 @@ Sudah bisa dicoba:
   penguji, bimbingan, dan nilai lulus diatur di Master Data → **Pengaturan Tugas Akhir**
   (hanya Admin Universitas).
 
-Menu lain (RPS, Status Mahasiswa, Monitoring, Input Nilai, dst.) tampil dengan label *Segera*.
+- **Input Nilai** (dosen pengampu): isi nilai per komponen dengan nilai akhir & huruf terhitung
+  langsung, atur bobot per kelas, simpan draf, lalu terbitkan. Nilai terbit langsung tampil di KHS,
+  transkrip, dan IPK mahasiswa. MK Kerja Praktek dan Tugas Akhir terisi otomatis dari modulnya.
+
+Menu lain (RPS, Status Mahasiswa, Monitoring, dst.) tampil dengan label *Segera*.
 
 Admin punya tiga tingkat: **Universitas** (semua data), **Fakultas** (prodi di
 fakultasnya), dan **Prodi** (prodinya saja). Data referensi kampus (jenjang, periode,
@@ -116,6 +120,12 @@ Skenario demo Tugas Akhir:
    Ulangi untuk seminar hasil dan ujian skripsi, lalu unggah dokumen final.
 
 Untuk presentasi singkat, masuk sebagai **Admin Fakultas**: sudah ada contoh di setiap tahap.
+
+Skenario demo Input Nilai:
+1. Jalankan skenario KRS dengan memilih **Pemrosesan Bahasa Alami** (diampu Dr. Siti Rahmawati).
+2. **Dosen** → **Input Nilai** → aktifkan *Buka masa input nilai* → buka kelas itu → isi nilai → **Terbitkan**.
+3. **Mahasiswa** → **KHS & Transkrip**: nilainya tampil dan IPK ikut berubah.
+   Kelas *Keamanan Informasi* sudah terisi lengkap bila hanya ingin mencoba menerbitkan.
 
 ## Variabel lingkungan
 

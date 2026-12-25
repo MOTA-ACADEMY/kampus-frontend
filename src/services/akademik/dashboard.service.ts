@@ -5,7 +5,8 @@ import { USE_MOCK } from '@/config/site'
 import { allowedFakultasIds, allowedProdiIds, levelOf } from '@/lib/admin-scope'
 import { http, mockDelay } from '../http'
 import { mockTable } from './master.service'
-import { db, dosenByUsername, khsMahasiswa, krsAktif, mahasiswaByNim, ringkasan, toView } from './perkuliahan.mock'
+import { khsLengkap, ringkasan } from './nilai.mock'
+import { db, dosenByUsername, krsAktif, mahasiswaByNim, toView } from './perkuliahan.mock'
 
 /*
  * Kontrak endpoint backend (rencana):
@@ -133,7 +134,7 @@ export async function fetchMahasiswaDashboard(user: User): Promise<MahasiswaDash
   const prodi = byId('prodi').get(str(mhs.prodiId))
   const status = byId('status-mahasiswa').get(str(mhs.statusId))
   const r = ringkasan(mhs)
-  const riwayat = khsMahasiswa(mhs).map(s => ({
+  const riwayat = khsLengkap(mhs).filter(s => !s.belumTerbit?.length).map(s => ({
     periodeKode: s.periodeKode,
     periodeNama: s.periodeNama,
     semesterKe: s.semesterKe,

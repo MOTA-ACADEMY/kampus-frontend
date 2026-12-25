@@ -34,6 +34,7 @@ const transkripGrup = computed(() => {
     map.set(n.semester, [...(map.get(n.semester) ?? []), n])
   return [...map.entries()].sort((a, b) => a[0] - b[0])
 })
+const berjalan = computed(() => data.value?.semester.find(s => s.belumTerbit))
 const nilaiKurang = computed(() => (data.value?.transkrip ?? []).filter(n => !n.lulus))
 const cetak = () => window.print()
 </script>
@@ -78,7 +79,7 @@ const cetak = () => window.print()
         <div v-for="(s, i) in [
           { label: 'IPK', value: formatAngka(data.ipk, 2), hint: data.predikat },
           { label: 'SKS lulus', value: String(data.ringkasan.sksLulus), hint: `dari ${data.totalSks} SKS ditempuh` },
-          { label: 'Semester ditempuh', value: String(data.semester.length), hint: `kini semester ${data.ringkasan.semesterKe}` },
+          { label: 'Semester ditempuh', value: String(data.semester.filter(s => !s.belumTerbit).length), hint: `kini semester ${data.ringkasan.semesterKe}` },
           { label: 'Nilai D / E', value: String(nilaiKurang.length), hint: nilaiKurang.length ? 'perlu diulang' : 'tidak ada' },
         ]" :key="i" class="rounded-xl bg-card p-4 ring-1 ring-foreground/10"
         >
@@ -97,8 +98,17 @@ const cetak = () => window.print()
       <div class="flex items-start gap-2 rounded-lg border bg-card px-3.5 py-2.5 text-sm text-muted-foreground print:hidden">
         <Info class="mt-0.5 size-4 shrink-0 text-primary" />
         <p>
-          Nilai {{ data.periodeBerjalan.nama }} belum terbit<template v-if="data.periodeBerjalan.batasInputNilai">
-            (batas input nilai dosen {{ formatTanggal(data.periodeBerjalan.batasInputNilai) }})</template>.
+          <template v-if="berjalan && !berjalan.belumTerbit?.length">
+            Semua nilai {{ data.periodeBerjalan.nama }} sudah terbit.
+          </template>
+          <template v-else-if="berjalan?.nilai.length">
+            Nilai {{ data.periodeBerjalan.nama }} baru terbit {{ berjalan.nilai.length }} dari {{ berjalan.nilai.length + berjalan.belumTerbit!.length }} mata kuliah, jadi IPS dan IPK masih sementara
+          </template>
+          <template v-else>
+            Nilai {{ data.periodeBerjalan.nama }} belum terbit
+          </template>
+          <template v-if="data.periodeBerjalan.batasInputNilai && (!berjalan || berjalan.belumTerbit?.length)">
+            (batas input nilai dosen {{ formatTanggal(data.periodeBerjalan.batasInputNilai) }}).</template>
         </p>
       </div>
 
@@ -120,7 +130,7 @@ const cetak = () => window.print()
             </SelectTrigger>
             <SelectContent>
               <SelectItem v-for="s in [...data.semester].reverse()" :key="s.periodeKode" :value="s.periodeKode">
-                Semester {{ s.semesterKe }} · {{ s.periodeNama }}{{ s.status === 'Cuti' ? ' (cuti)' : '' }}
+                Semester {{ s.semesterKe }} · {{ s.periodeNama }}{{ s.status === 'Cuti' ? ' (cuti)' : s.belumTerbit ? ' (berjalan)' : '' }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -178,11 +188,23 @@ const cetak = () => window.print()
                     {{ mutu(n.sks, n.bobot) }}
                   </TableCell>
                 </TableRow>
+                <TableRow v-for="n in khs.belumTerbit" :key="n.mataKuliahId" class="text-muted-foreground">
+                  <TableCell class="pl-4 font-medium">
+                    {{ n.kode }}
+                  </TableCell>
+                  <TableCell>{{ n.nama }}</TableCell>
+                  <TableCell class="text-right tabular-nums">
+                    {{ n.sks }}
+                  </TableCell>
+                  <TableCell colspan="4" class="pr-4 text-right text-xs">
+                    Nilai belum terbit
+                  </TableCell>
+                </TableRow>
               </TableBody>
               <TableFooter>
                 <TableRow>
                   <TableCell class="pl-4" colspan="2">
-                    Jumlah
+                    Jumlah{{ khs.belumTerbit?.length ? ' yang sudah terbit' : '' }}
                   </TableCell>
                   <TableCell class="text-right tabular-nums">
                     {{ khs.sks }}
@@ -195,7 +217,7 @@ const cetak = () => window.print()
               </TableFooter>
             </Table>
             <div class="flex flex-wrap justify-end gap-x-8 gap-y-1 border-t px-4 py-3 text-sm">
-              <span>IPS: <span class="font-semibold">{{ khs.ips !== null ? formatAngka(khs.ips, 2) : '—' }}</span></span>
+              <span>IPS{{ khs.belumTerbit?.length ? ' sementara' : '' }}: <span class="font-semibold">{{ khs.ips !== null ? formatAngka(khs.ips, 2) : '—' }}</span></span>
               <span>SKS kumulatif: <span class="font-semibold">{{ khs.sksKumulatif }}</span></span>
               <span>IPK: <span class="font-semibold">{{ khs.ipk !== null ? formatAngka(khs.ipk, 2) : '—' }}</span></span>
             </div>

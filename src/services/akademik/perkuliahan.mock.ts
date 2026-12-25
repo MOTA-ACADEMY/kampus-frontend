@@ -1,7 +1,7 @@
 import type { MasterRecord } from '@/types/master'
-import type { KelasKuliah, KelasKuliahView, Krs, KhsSemester, RingkasanAkademik } from '@/types/perkuliahan'
+import type { KelasKuliah, KelasKuliahView, Krs, KhsSemester } from '@/types/perkuliahan'
 import { tanggalLokal } from '@/lib/format'
-import { mockNilai, seedKelas, seedKrs, semesterKe } from '@/mocks/akademik/perkuliahan'
+import { mockNilai, seedKelas, seedKrs } from '@/mocks/akademik/perkuliahan'
 import { loadDemo, saveDemo } from '@/mocks/demo-store'
 import { ApiError } from '../http'
 import { mockTable } from './master.service'
@@ -89,7 +89,8 @@ export function dosenByUsername(username: string) {
   return d
 }
 
-// ---------- nilai & ringkasan (cache per periode aktif) ----------
+// ---------- nilai semester-semester sebelumnya (cache per periode aktif) ----------
+// Nilai periode berjalan ada di nilai.mock.ts.
 const nilaiCache = new Map<string, KhsSemester[]>()
 
 export function khsMahasiswa(mhs: MasterRecord): KhsSemester[] {
@@ -116,7 +117,7 @@ export function khsMahasiswa(mhs: MasterRecord): KhsSemester[] {
   return nilaiCache.get(key)!
 }
 
-/** Nilai terbaik per MK (untuk prasyarat & transkrip). */
+/** Nilai terbaik per MK sebelum periode aktif (untuk prasyarat KRS). */
 export function nilaiTerbaik(mhs: MasterRecord) {
   const best = new Map<string, KhsSemester['nilai'][number]>()
   for (const s of khsMahasiswa(mhs)) {
@@ -134,29 +135,6 @@ export function maksSksDari(ips: number | null, semester: number) {
     return 24
   const aturan = mockTable('beban-sks').find(b => ips >= Number(b.ipsMin) && ips <= Number(b.ipsMax))
   return Number(aturan?.maksSks ?? 24)
-}
-
-export function ringkasan(mhs: MasterRecord): RingkasanAkademik {
-  const periode = periodeAktif()
-  const khs = khsMahasiswa(mhs)
-  const lastGraded = [...khs].reverse().find(s => s.ips !== null)
-  const sem = semesterKe(Number(mhs.angkatan), str(periode.kode))
-  const best = nilaiTerbaik(mhs)
-  const sksLulus = [...best.values()].filter(n => n.lulus).reduce((a, n) => a + n.sks, 0)
-  return {
-    mahasiswaId: mhs.id,
-    nim: str(mhs.nim),
-    nama: str(mhs.nama),
-    angkatan: Number(mhs.angkatan),
-    prodiId: str(mhs.prodiId),
-    prodi: str(byId('prodi').get(str(mhs.prodiId))?.nama),
-    semesterKe: sem,
-    dosenWali: str(byId('dosen').get(str(mhs.dosenWaliId))?.nama) || '—',
-    ipk: lastGraded?.ipk ?? 0,
-    ipsLalu: lastGraded?.ips ?? null,
-    sksLulus,
-    maksSks: maksSksDari(lastGraded?.ips ?? null, sem),
-  }
 }
 
 export function krsAktif(mahasiswaId: string) {

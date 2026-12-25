@@ -6,6 +6,7 @@ import { cekRencana } from '@/lib/krs-rules'
 import { mkDitawarkan } from '@/mocks/akademik/perkuliahan'
 import { ApiError, http, mockDelay } from '../http'
 import { mockTable } from './master.service'
+import { ringkasan } from './nilai.mock'
 import {
   db,
   dosenByUsername,
@@ -16,7 +17,6 @@ import {
   nilaiTerbaik,
   periodeAktif,
   persist,
-  ringkasan,
   toView,
 } from './perkuliahan.mock'
 

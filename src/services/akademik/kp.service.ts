@@ -10,7 +10,8 @@ import { ApiError, http, mockDelay } from '../http'
 import { cekBentrokUjian } from './jadwal-ujian.mock'
 import { db, persist } from './kp.mock'
 import { mockTable } from './master.service'
-import { clone, db as perkuliahan, dosenByUsername, krsAktif, mahasiswaByNim, nilaiTerbaik, periodeAktif, ringkasan } from './perkuliahan.mock'
+import { nilaiTerbaikLengkap, ringkasan } from './nilai.mock'
+import { clone, db as perkuliahan, dosenByUsername, krsAktif, mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
 
 /*
  * Kerja Praktek: pengajuan → bimbingan (logbook) → seminar → dokumen final → selesai.
@@ -58,7 +59,7 @@ function log(kp: KerjaPraktek, oleh: string, aksi: string, catatan?: string) {
  */
 export function cekPersyaratan(mhs: MasterRecord, berkas: Record<string, BerkasKp> = {}): PersyaratanStatus[] {
   const r = ringkasan(mhs)
-  const best = nilaiTerbaik(mhs)
+  const best = nilaiTerbaikLengkap(mhs)
   const krs = krsAktif(mhs.id)
   const mkKrs = new Set(krs ? perkuliahan.kelas.filter(k => krs.kelasIds.includes(k.id)).map(k => k.mataKuliahId) : [])
   const mk = mockTable('mata-kuliah').filter(m => m.prodiId === mhs.prodiId)

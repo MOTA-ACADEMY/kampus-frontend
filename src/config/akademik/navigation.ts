@@ -63,7 +63,7 @@ export const akademikNav: AkademikNavSection[] = [
     items: [
       { key: 'mahasiswa-wali', label: 'Mahasiswa Wali', icon: 'users', description: 'Daftar mahasiswa bimbingan akademik Anda.' },
       { key: 'persetujuan-krs', label: 'Persetujuan KRS', icon: 'clipboard-check', to: { name: 'akademik-persetujuan-krs' }, description: 'Tinjau dan setujui KRS mahasiswa wali.' },
-      { key: 'input-nilai', label: 'Input Nilai', icon: 'sigma', description: 'Input nilai komponen dan nilai akhir kelas yang Anda ampu.' },
+      { key: 'input-nilai', label: 'Input Nilai', icon: 'sigma', to: { name: 'akademik-input-nilai' }, description: 'Input nilai komponen dan nilai akhir kelas yang Anda ampu.' },
       { key: 'bimbingan-kp', label: 'Bimbingan KP', icon: 'briefcase', to: { name: 'akademik-bimbingan-kp' }, description: 'Catatan bimbingan dan persetujuan seminar mahasiswa KP.' },
       { key: 'bimbingan-ta', label: 'Bimbingan Tugas Akhir', icon: 'graduation-cap', to: { name: 'akademik-bimbingan-ta' }, description: 'Catatan bimbingan dan persetujuan ujian mahasiswa tugas akhir.' },
     ],

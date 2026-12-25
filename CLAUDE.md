@@ -63,6 +63,9 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
 - Tugas Akhir: aturan di `ta.service.ts`, data contoh di `src/mocks/akademik/ta.ts`. Batas minimal
   (pembimbing, penguji, bimbingan, nilai lulus) dari master singleton `pengaturan-ta`. TU = peran admin.
   Semua pembimbing harus menyetujui tiap ujian, karena itu ada dua akun dosen demo.
+- Nilai: aturan hitung di `src/lib/nilai.ts` (dipakai UI & service), "database" di `nilai.mock.ts`.
+  `ringkasan`, `khsLengkap`, dan `nilaiTerbaikLengkap` di sana sudah termasuk nilai terbit semester berjalan;
+  `khsMahasiswa`/`nilaiTerbaik` di `perkuliahan.mock.ts` hanya semester lalu (dasar prasyarat & batas SKS KRS).
 - Jadwal seminar KP dan ujian TA dicek bentroknya bersama di `jadwal-ujian.mock.ts`.
 - Waktu/tanggal "sekarang" pakai `tanggalLokal()` / `waktuLokal()` (`src/lib/format.ts`), bukan `toISOString()`.
 - Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `198705122015041001`,
