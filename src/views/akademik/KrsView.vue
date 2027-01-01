@@ -232,7 +232,12 @@ const cetak = () => window.print()
       </div>
 
       <!-- Pesan status -->
-      <Alert v-if="store.status === 'ditolak' && store.detail.krs?.catatanWali" variant="destructive" class="border-destructive/30 bg-destructive/5 print:hidden">
+      <Alert v-if="store.detail.blokir" class="border-amber-500/30 bg-amber-500/5 print:hidden">
+        <TriangleAlert class="text-amber-600" />
+        <AlertTitle>KRS tidak bisa diisi</AlertTitle>
+        <AlertDescription>{{ store.detail.blokir }}</AlertDescription>
+      </Alert>
+      <Alert v-else-if="store.status === 'ditolak' && store.detail.krs?.catatanWali" variant="destructive" class="border-destructive/30 bg-destructive/5 print:hidden">
         <CircleAlert />
         <AlertTitle>KRS dikembalikan oleh dosen wali</AlertTitle>
         <AlertDescription>“{{ store.detail.krs.catatanWali }}” Perbaiki pilihan Anda lalu ajukan kembali.</AlertDescription>
@@ -406,7 +411,7 @@ const cetak = () => window.print()
               Anda belum mengisi KRS untuk {{ store.detail.periode.nama }}
             </p>
             <p class="mt-1 text-sm text-muted-foreground">
-              Masa pengisian KRS sudah ditutup. Hubungi dosen wali atau bagian akademik program studi.
+              {{ store.detail.blokir ? 'KRS tersedia lagi setelah status Anda kembali aktif.' : 'Masa pengisian KRS sudah ditutup. Hubungi dosen wali atau bagian akademik program studi.' }}
             </p>
           </div>
           <div v-else class="overflow-x-auto">

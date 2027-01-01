@@ -84,7 +84,13 @@ Sudah bisa dicoba:
   langsung, atur bobot per kelas, simpan draf, lalu terbitkan. Nilai terbit langsung tampil di KHS,
   transkrip, dan IPK mahasiswa. MK Kerja Praktek dan Tugas Akhir terisi otomatis dari modulnya.
 
-Menu lain (RPS, Status Mahasiswa, Monitoring, dst.) tampil dengan label *Segera*.
+- **Status Mahasiswa**: mahasiswa mengajukan cuti, aktif kembali, atau pengunduran diri → dosen wali →
+  admin (dengan nomor SK). Admin juga bisa menetapkan status langsung. Selama tidak aktif, KRS, KP, dan
+  TA terkunci; perubahannya tercatat di riwayat. Dosen memantau lewat menu **Mahasiswa Wali**.
+- **Layanan Surat**: mahasiswa meminta surat → admin menerbitkan (nomor otomatis) → mahasiswa mencetak.
+  Jenis dan isi surat diatur di master **Jenis Surat**.
+
+Menu lain (RPS, Monitoring, dst.) tampil dengan label *Segera*.
 
 Admin punya tiga tingkat: **Universitas** (semua data), **Fakultas** (prodi di
 fakultasnya), dan **Prodi** (prodinya saja). Data referensi kampus (jenjang, periode,
@@ -126,6 +132,13 @@ Skenario demo Input Nilai:
 2. **Dosen** → **Input Nilai** → aktifkan *Buka masa input nilai* → buka kelas itu → isi nilai → **Terbitkan**.
 3. **Mahasiswa** → **KHS & Transkrip**: nilainya tampil dan IPK ikut berubah.
    Kelas *Keamanan Informasi* sudah terisi lengkap bila hanya ingin mencoba menerbitkan.
+
+Skenario demo Surat & Status:
+1. **Mahasiswa** → **Surat & Permohonan** → ajukan *Surat Pengantar Penelitian*.
+2. **Admin Prodi** → **Layanan Surat** → buka permohonannya → **Terbitkan surat**. Mahasiswa bisa mencetaknya.
+3. **Mahasiswa** → aktifkan *Buka masa pengajuan cuti* → ajukan cuti → **Dosen** → **Mahasiswa Wali** → setujui.
+4. **Admin Prodi** → **Status Mahasiswa** → isi nomor SK → setujui. KRS mahasiswa terkunci dan statusnya menjadi Cuti.
+   Pengunduran diri hanya bisa diputuskan **Admin Universitas** (contoh: Syifa Nugraha).
 
 ## Variabel lingkungan
 

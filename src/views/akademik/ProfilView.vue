@@ -186,7 +186,7 @@ async function simpan() {
                 </div>
                 <MeterBar :value="p.akademik.semesterKe" :max="p.akademik.batasSemester" label="Semester berjalan terhadap batas masa studi" />
                 <p class="mt-1.5 text-xs text-muted-foreground">
-                  Batas masa studi {{ p.akademik.jenjang }}: {{ p.akademik.batasSemester }} semester.
+                  Batas masa studi {{ p.akademik.jenjang }}: {{ p.akademik.batasSemester }} semester (masa cuti tidak dihitung).
                 </p>
               </div>
             </CardContent>

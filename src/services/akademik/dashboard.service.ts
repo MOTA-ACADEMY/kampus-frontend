@@ -186,6 +186,7 @@ export async function fetchMahasiswaDashboard(user: User): Promise<MahasiswaDash
       dosenWali: r.dosenWali,
       status: str(status?.nama),
       statusKode: str(status?.kode),
+      bolehKrs: !!status?.bolehKrs,
       kelasProgram: str(byId('kelas-program').get(str(mhs.kelasProgramId))?.nama),
     },
     periode,

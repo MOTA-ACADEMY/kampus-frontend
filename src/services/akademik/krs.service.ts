@@ -8,6 +8,7 @@ import { ApiError, http, mockDelay } from '../http'
 import { mockTable } from './master.service'
 import { ringkasan } from './nilai.mock'
 import {
+  blokirStatus,
   db,
   dosenByUsername,
   hitungTerisi,
@@ -15,6 +16,7 @@ import {
   krsAktif,
   mahasiswaByNim,
   nilaiTerbaik,
+  pastikanAktif,
   periodeAktif,
   persist,
   toView,
@@ -46,6 +48,7 @@ function detail(mhsId: string): KrsDetail {
     ringkasan: ringkasan(mhs),
     periode: { id: periode.id, nama: str(periode.nama) },
     jendela: jendelaKrs(),
+    blokir: blokirStatus(mhs),
     kelasDipilih: toView(kelas),
   }
 }
@@ -131,9 +134,7 @@ export async function simpanKrs(user: User, kelasIds: string[], ajukan: boolean)
     return http<KrsDetail>('/akademik/krs', { method: 'PUT', body: JSON.stringify({ kelasIds, ajukan }) })
   await mockDelay(600)
   const mhs = mahasiswaByNim(user.username)
-  const status = mockTable('status-mahasiswa').find(s => s.id === mhs.statusId)
-  if (!status?.bolehKrs)
-    throw new ApiError(`Status Anda "${status?.nama ?? '-'}" tidak memungkinkan pengisian KRS.`, 403)
+  pastikanAktif(mhs)
   if (!jendelaKrs().buka)
     throw new ApiError('Masa pengisian KRS sudah ditutup.', 403, 'KRS_CLOSED')
   let krs = krsAktif(mhs.id)

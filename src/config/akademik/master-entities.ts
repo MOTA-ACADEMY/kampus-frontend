@@ -18,6 +18,7 @@ export const masterGroups: MasterGroup[] = [
   { key: 'penilaian', label: 'Penilaian', description: 'Skala nilai, komponen nilai, beban SKS, dan predikat lulus.', icon: 'clipboard-check' },
   { key: 'kerja-praktek', label: 'Kerja Praktek', description: 'Instansi mitra, persyaratan, dan template dokumen KP.', icon: 'building' },
   { key: 'tugas-akhir', label: 'Tugas Akhir', description: 'Aturan umum skripsi, tesis, dan disertasi.', icon: 'graduation-cap' },
+  { key: 'layanan', label: 'Layanan Akademik', description: 'Jenis surat dan aturan cuti mahasiswa.', icon: 'stamp' },
 ]
 
 // ---------- helper kecil supaya definisi field ringkas ----------
@@ -427,7 +428,7 @@ export const masterEntities: MasterEntity[] = [
       rel('jalurMasukId', 'Jalur masuk', 'jalur-masuk', { table: false }),
       { key: 'jenisPendaftaran', label: 'Jenis pendaftaran', type: 'select', options: opts('Peserta didik baru', 'Pindahan', 'Alih jenjang', 'Rekognisi Pembelajaran Lampau (RPL)'), defaultValue: 'Peserta didik baru' },
       rel('dosenWaliId', 'Dosen wali', 'dosen', { table: false, filter: false, span: 2 }),
-      rel('statusId', 'Status', 'status-mahasiswa', { required: true }),
+      rel('statusId', 'Status', 'status-mahasiswa', { required: true, createOnly: true, help: 'Perubahan status dilakukan di menu Status Mahasiswa supaya riwayatnya tercatat.' }),
       { key: 'email', label: 'Email', type: 'email' },
       { key: 'telepon', label: 'Telepon', type: 'text' },
       { key: 'alamat', label: 'Alamat', type: 'textarea', span: 2 },
@@ -702,6 +703,47 @@ export const masterEntities: MasterEntity[] = [
       { key: 'minBimbinganHasil', label: 'Minimal bimbingan sebelum seminar hasil', type: 'number', required: true, min: 0, max: 30, help: 'Dihitung sejak lulus ujian proposal.' },
       { key: 'minBimbinganAkhir', label: 'Minimal bimbingan sebelum ujian akhir', type: 'number', required: true, min: 0, max: 30, help: 'Ujian skripsi/tesis/disertasi. Dihitung sejak lulus seminar hasil.' },
       { key: 'nilaiLulus', label: 'Nilai minimal lulus ujian (0–100)', type: 'number', required: true, min: 0, max: 100 },
+    ],
+  },
+
+  // ===================== LAYANAN AKADEMIK =====================
+  {
+    key: 'jenis-surat',
+    group: 'layanan',
+    label: 'Jenis Surat',
+    singular: 'Jenis Surat',
+    description: 'Surat yang bisa diminta mahasiswa beserta isi dan penandatangannya.',
+    icon: 'file-text',
+    displayField: 'nama',
+    searchFields: ['kode', 'nama'],
+    fields: [
+      kode({ placeholder: 'SKA', help: 'Dipakai di nomor surat.' }),
+      { key: 'penandatangan', label: 'Penandatangan', type: 'select', required: true, table: true, options: opts('Rektor', 'Wakil Rektor Bidang Akademik', 'Dekan', 'Ketua Program Studi', 'Kepala Biro Akademik') },
+      nama({ label: 'Nama surat', span: 2 }),
+      { key: 'untuk', label: 'Untuk', type: 'select', required: true, table: true, filter: true, options: opts('Mahasiswa aktif', 'Lulusan', 'Semua') },
+      { key: 'perluTujuan', label: 'Ada penerima surat', type: 'boolean', booleanLabels: ['Ya', 'Tidak'] },
+      { key: 'labelKeperluan', label: 'Label isian mahasiswa', type: 'text', placeholder: 'Keperluan' },
+      { key: 'contohKeperluan', label: 'Contoh isian', type: 'text' },
+      { key: 'pembuka', label: 'Kalimat pembuka', type: 'textarea', required: true },
+      { key: 'isi', label: 'Isi setelah identitas mahasiswa', type: 'textarea', required: true, help: 'Isian otomatis: {nama}, {nim}, {prodi}, {semester}, {periode}, {ipk}, {sks}, {kampus}, {keperluan}.' },
+      ket({ label: 'Keterangan untuk mahasiswa' }),
+      aktif(),
+    ],
+  },
+  {
+    key: 'pengaturan-layanan',
+    group: 'layanan',
+    label: 'Aturan Cuti',
+    singular: 'Aturan Cuti',
+    description: 'Berlaku untuk semua prodi. Masa pengajuannya diatur di Kalender Akademik (kegiatan "Pengajuan Cuti").',
+    icon: 'scale',
+    singleton: true,
+    singletonLabel: 'Pengaturan',
+    displayField: 'id',
+    searchFields: [],
+    fields: [
+      { key: 'minSemesterCuti', label: 'Minimal semester ditempuh sebelum cuti', type: 'number', required: true, min: 0, max: 8 },
+      { key: 'maksCuti', label: 'Maksimal total cuti (semester)', type: 'number', required: true, min: 1, max: 8 },
     ],
   },
 ]

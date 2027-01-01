@@ -11,9 +11,10 @@ import type {
 } from '@/types/mahasiswa'
 import { USE_MOCK } from '@/config/site'
 import { ApiError, http, mockDelay } from '../http'
+import { db as layananDb } from './layanan.mock'
 import { mockPatch, mockTable } from './master.service'
 import { khsBerjalan, nilaiTerbaikLengkap, ringkasan } from './nilai.mock'
-import { db, khsMahasiswa, krsAktif, mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
+import { batasStudi, db, khsMahasiswa, krsAktif, mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
 
 /*
  * Halaman-halaman mahasiswa (data dari sesi; mahasiswa hanya melihat datanya sendiri
@@ -61,6 +62,8 @@ function buildProfil(nim: string): ProfilMahasiswa {
   const berjalan = khsBerjalan(mhs)
   const jumlahMk = (berjalan?.nilai.length ?? 0) + (berjalan?.belumTerbit?.length ?? 0)
   const sksKrs = krs ? db.kelas.filter(k => krs.kelasIds.includes(k.id)).reduce((s, k) => s + Number(byId('mata-kuliah').get(k.mataKuliahId)?.sks ?? 0), 0) : 0
+  const perubahan = layananDb.log.filter(l => l.mahasiswaId === mhs.id && l.periode === periode.nama).at(-1)
+  const ketPerubahan = perubahan && `${perubahan.dari} → ${perubahan.ke}${perubahan.noSk ? `, SK ${perubahan.noSk}` : ''}`
   riwayat.push({
     semesterKe: r.semesterKe,
     periodeKode: str(periode.kode),
@@ -70,7 +73,7 @@ function buildProfil(nim: string): ProfilMahasiswa {
     sks: sksKrs,
     ips: berjalan?.ips ?? null,
     ipk: berjalan?.nilai.length ? berjalan.ipk : null,
-    keterangan: berjalan?.nilai.length ? `Nilai terbit ${berjalan.nilai.length} dari ${jumlahMk} mata kuliah` : !krs ? 'KRS belum diisi' : krs.status === 'disetujui' ? 'KRS disetujui' : krs.status === 'diajukan' ? 'KRS menunggu persetujuan' : 'KRS masih draf',
+    keterangan: !status?.bolehKrs ? ketPerubahan : berjalan?.nilai.length ? `Nilai terbit ${berjalan.nilai.length} dari ${jumlahMk} mata kuliah` : !krs ? 'KRS belum diisi' : krs.status === 'disetujui' ? 'KRS disetujui' : krs.status === 'diajukan' ? 'KRS menunggu persetujuan' : 'KRS masih draf',
   })
 
   return {
@@ -89,7 +92,7 @@ function buildProfil(nim: string): ProfilMahasiswa {
       jenisPendaftaran: str(mhs.jenisPendaftaran) || '—',
       dosenWali: r.dosenWali,
       semesterKe: r.semesterKe,
-      batasSemester: Number(jenjang?.masaStudiMaks ?? 14),
+      batasSemester: batasStudi(mhs),
       ipk: r.ipk,
       sksLulus: r.sksLulus,
       sksTarget: 144,

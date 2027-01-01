@@ -135,6 +135,42 @@ export const akademikRoutes: RouteRecordRaw = {
       meta: { title: 'Lembar Nilai', navKey: 'input-nilai', roles: ['dosen'], forbiddenRedirect: 'akademik-dashboard' },
     },
     {
+      path: 'layanan',
+      name: 'akademik-layanan',
+      component: () => import('@/views/akademik/LayananView.vue'),
+      meta: { title: 'Surat & Permohonan', navKey: 'layanan', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'layanan/surat/:id',
+      name: 'akademik-surat',
+      component: () => import('@/views/akademik/SuratView.vue'),
+      meta: { title: 'Surat', navKey: 'layanan', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'status-mahasiswa',
+      name: 'akademik-status-mahasiswa',
+      component: () => import('@/views/akademik/StatusMahasiswaView.vue'),
+      meta: { title: 'Status Mahasiswa', navKey: 'status-mahasiswa', roles: ['admin'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'layanan-surat',
+      name: 'akademik-surat-admin',
+      component: () => import('@/views/akademik/LayananSuratView.vue'),
+      meta: { title: 'Layanan Surat', navKey: 'surat', roles: ['admin'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'layanan-surat/:id',
+      name: 'akademik-surat-cetak',
+      component: () => import('@/views/akademik/SuratView.vue'),
+      meta: { title: 'Surat', navKey: 'surat', roles: ['admin'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'mahasiswa-wali',
+      name: 'akademik-mahasiswa-wali',
+      component: () => import('@/views/akademik/MahasiswaWaliView.vue'),
+      meta: { title: 'Mahasiswa Wali', navKey: 'mahasiswa-wali', roles: ['dosen'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
       path: 'segera/:feature',
       name: 'akademik-segera',
       component: () => import('@/views/akademik/ComingSoonView.vue'),

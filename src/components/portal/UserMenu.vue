@@ -19,6 +19,7 @@ import { useAppsStore } from '@/stores/apps'
 import { useAuthStore } from '@/stores/auth'
 import { useKhsStore } from '@/stores/khs'
 import { useKpAdminStore, useKpBimbinganStore, useKpStore } from '@/stores/kp'
+import { useLayananAdminStore, useLayananStore, useMahasiswaWaliStore } from '@/stores/layanan'
 import { useNilaiStore } from '@/stores/nilai'
 import { useTaAdminStore, useTaBimbinganStore, useTaStore } from '@/stores/ta'
 import { useKrsStore } from '@/stores/krs'
@@ -37,6 +38,7 @@ const kpStore = useKpStore()
 const kpBimbingan = useKpBimbinganStore()
 const kpAdmin = useKpAdminStore()
 const nilaiStore = useNilaiStore()
+const layananStores = [useLayananStore(), useMahasiswaWaliStore(), useLayananAdminStore()]
 const taStores = [useTaStore(), useTaBimbinganStore(), useTaAdminStore()]
 const resetOpen = ref(false)
 const router = useRouter()
@@ -73,6 +75,7 @@ async function handleLogout() {
   kpBimbingan.items = null
   kpAdmin.items = null
   taStores.forEach(s => s.reset())
+  layananStores.forEach(s => s.reset())
   nilaiStore.reset()
   toast.success('Anda telah keluar.')
   router.replace({ name: 'login' })

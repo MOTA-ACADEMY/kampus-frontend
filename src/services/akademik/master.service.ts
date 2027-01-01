@@ -165,6 +165,9 @@ export async function updateMaster(entityKey: string, record: MasterRecord, scop
     throw new ApiError('Data tidak ditemukan.', 404)
   authorize(entity, 'edit', scope, rows[index]) // data lama harus di wilayahnya
   authorize(entity, 'edit', scope, record) // data baru juga
+  const terkunci = entity.fields.find(f => f.createOnly && rows[index]![f.key] !== record[f.key])
+  if (terkunci)
+    throw new ApiError(`${terkunci.label} tidak bisa diubah di sini. ${terkunci.help ?? ''}`.trim(), 409)
   validateUnique(entity, record)
   // Hanya satu periode yang boleh aktif
   if (entityKey === 'periode' && record.aktif)

@@ -67,6 +67,10 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
   `ringkasan`, `khsLengkap`, dan `nilaiTerbaikLengkap` di sana sudah termasuk nilai terbit semester berjalan;
   `khsMahasiswa`/`nilaiTerbaik` di `perkuliahan.mock.ts` hanya semester lalu (dasar prasyarat & batas SKS KRS).
 - Jadwal seminar KP dan ujian TA dicek bentroknya bersama di `jadwal-ujian.mock.ts`.
+- Status & surat: aturan di `layanan.service.ts`, jenis perubahan status di `src/config/akademik/layanan.ts`, isi surat
+  dari master `jenis-surat`. Status mahasiswa hanya berubah lewat service ini (`statusId` di master ditandai `createOnly`).
+  Kegiatan mahasiswa yang butuh status aktif wajib memanggil `pastikanAktif()` (`perkuliahan.mock.ts`).
+- Saat mencetak, semua elemen `<header>` disembunyikan (`style.css`); jangan pakai `<header>` di dokumen yang dicetak.
 - Waktu/tanggal "sekarang" pakai `tanggalLokal()` / `waktuLokal()` (`src/lib/format.ts`), bukan `toISOString()`.
 - Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `198705122015041001`,
   `0403037121` (dosen kedua).

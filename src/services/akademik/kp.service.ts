@@ -11,7 +11,7 @@ import { cekBentrokUjian } from './jadwal-ujian.mock'
 import { db, persist } from './kp.mock'
 import { mockTable } from './master.service'
 import { nilaiTerbaikLengkap, ringkasan } from './nilai.mock'
-import { clone, db as perkuliahan, dosenByUsername, krsAktif, mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
+import { clone, db as perkuliahan, dosenByUsername, krsAktif, mahasiswaByNim, pastikanAktif, periodeAktif } from './perkuliahan.mock'
 
 /*
  * Kerja Praktek: pengajuan → bimbingan (logbook) → seminar → dokumen final → selesai.
@@ -213,6 +213,7 @@ export async function simpanPengajuan(user: User, input: PengajuanInput, ajukan:
     return http<KpSaya>('/akademik/kp/pengajuan', { method: 'PUT', body: JSON.stringify({ ...input, ajukan }) })
   await mockDelay(600)
   const mhs = mahasiswaByNim(user.username)
+  pastikanAktif(mhs)
   let kp = kpAktif(mhs.id)
   if (kp && !(kp.tahap === 'pengajuan' && (kp.pengajuan.status === 'draft' || kp.pengajuan.status === 'ditolak')))
     throw new ApiError('Pengajuan KP sudah diproses dan tidak bisa diubah lagi.', 409)
@@ -267,6 +268,7 @@ export async function simpanPengajuan(user: User, input: PengajuanInput, ajukan:
 
 function kpMahasiswa(user: User) {
   const mhs = mahasiswaByNim(user.username)
+  pastikanAktif(mhs)
   const kp = kpAktif(mhs.id)
   if (!kp)
     throw new ApiError('Anda belum memiliki KP.', 404)

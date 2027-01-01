@@ -19,7 +19,7 @@ export const useKrsStore = defineStore('krs', () => {
   const serverIssues = ref<KrsIssue[]>([])
 
   const status = computed(() => detail.value?.krs?.status ?? null)
-  const bisaDiubah = computed(() => !!detail.value?.jendela.buka && (status.value === null || status.value === 'draft' || status.value === 'ditolak'))
+  const bisaDiubah = computed(() => !!detail.value?.jendela.buka && !detail.value.blokir && (status.value === null || status.value === 'draft' || status.value === 'ditolak'))
 
   const kelasById = computed(() => new Map(penawaran.value.flatMap(p => p.kelas).map(k => [k.id, k])))
   const kelasDipilih = computed(() => pilihan.value.map(id => kelasById.value.get(id)).filter(k => !!k))

@@ -6,8 +6,8 @@ import AgendaList from '@/components/akademik/AgendaList.vue'
 import ColumnChart from '@/components/akademik/charts/ColumnChart.vue'
 import MeterBar from '@/components/akademik/charts/MeterBar.vue'
 import PageHeader from '@/components/akademik/PageHeader.vue'
+import StatusMahasiswaBadge from '@/components/akademik/StatusMahasiswaBadge.vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatAngka, inisial, namaHari } from '@/lib/format'
@@ -51,9 +51,7 @@ const krsTone = computed(() => {
               <p class="truncate text-lg font-semibold">
                 {{ m.nama }}
               </p>
-              <Badge variant="secondary" class="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                <CircleCheck data-icon="inline-start" /> {{ m.status }}
-              </Badge>
+              <StatusMahasiswaBadge :kode="m.statusKode" :label="m.status" />
             </div>
             <p class="text-sm text-muted-foreground">
               {{ m.nim }} · {{ m.prodi }} ({{ m.jenjang }}) · Angkatan {{ m.angkatan }}
@@ -118,11 +116,12 @@ const krsTone = computed(() => {
           {{ data.krs.sks }} <span class="text-base font-normal text-muted-foreground">SKS</span>
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium" :class="krsTone.cls">
+          <span v-if="!m.bolehKrs" class="text-xs text-muted-foreground">Tidak tersedia selama status {{ m.status }}</span>
+          <span v-else class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium" :class="krsTone.cls">
             <component :is="krsTone.icon" class="size-3.5" />
             {{ data.krs.status }}
           </span>
-          <RouterLink v-if="data.krs.status !== 'Disetujui'" :to="{ name: 'akademik-krs' }" class="text-xs font-medium text-primary hover:underline">
+          <RouterLink v-if="m.bolehKrs && data.krs.status !== 'Disetujui'" :to="{ name: 'akademik-krs' }" class="text-xs font-medium text-primary hover:underline">
             {{ data.krs.status === 'Menunggu persetujuan' ? 'Lihat KRS' : 'Isi KRS' }} →
           </RouterLink>
         </div>
@@ -182,7 +181,7 @@ const krsTone = computed(() => {
               Kuliah berikutnya hari {{ namaHari[data.jadwalBerikutnya.hari] }}:
               {{ data.jadwalBerikutnya.items[0]?.namaMk }} pukul {{ data.jadwalBerikutnya.items[0]?.mulai }}
             </p>
-            <p v-else-if="data.krs.status !== 'Disetujui'" class="mt-1 text-xs text-muted-foreground">
+            <p v-else-if="m.bolehKrs && data.krs.status !== 'Disetujui'" class="mt-1 text-xs text-muted-foreground">
               Jadwal muncul setelah KRS disetujui dosen wali.
             </p>
           </div>

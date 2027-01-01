@@ -53,6 +53,8 @@ export interface MasterField {
   booleanLabels?: [string, string]
   /** Angka ditampilkan apa adanya tanpa pemisah ribuan (mis. tahun) */
   plain?: boolean
+  /** Hanya bisa diisi saat membuat data; sesudahnya diubah lewat menu lain (jelaskan di `help`) */
+  createOnly?: boolean
   /** Nilai bawaan saat membuat data baru */
   defaultValue?: unknown
 }
@@ -67,6 +69,7 @@ export type MasterGroupKey =
   | 'penilaian'
   | 'kerja-praktek'
   | 'tugas-akhir'
+  | 'layanan'
 
 export interface MasterGroup {
   key: MasterGroupKey

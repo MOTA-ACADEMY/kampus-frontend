@@ -11,7 +11,7 @@ import { ApiError, http, mockDelay } from '../http'
 import { cekBentrokUjian } from './jadwal-ujian.mock'
 import { mockTable } from './master.service'
 import { ringkasan } from './nilai.mock'
-import { clone, dosenByUsername, mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
+import { clone, dosenByUsername, mahasiswaByNim, pastikanAktif, periodeAktif } from './perkuliahan.mock'
 import { db, persist } from './ta.mock'
 
 /*
@@ -223,8 +223,7 @@ export async function simpanPengajuanTa(user: User, input: TaPengajuanInput, aju
   let ta = db.ta.find(t => t.mahasiswaId === mhs.id)
   if (ta && (ta.tahap !== 'pengajuan' || ta.pengajuan.status === 'diajukan'))
     throw konflik('Pengajuan judul sudah diproses dan tidak bisa diubah lagi.')
-  if (!cari('status-mahasiswa', mhs.statusId)?.bolehKrs)
-    throw new ApiError('Status Anda saat ini tidak memungkinkan pengajuan tugas akhir.', 403, 'FORBIDDEN')
+  pastikanAktif(mhs)
 
   const isi: TaPengajuanInput = {
     judul: input.judul.trim(),
@@ -266,6 +265,7 @@ export async function simpanPengajuanTa(user: User, input: TaPengajuanInput, aju
 
 function taMahasiswa(user: User) {
   const mhs = mahasiswaByNim(user.username)
+  pastikanAktif(mhs)
   const ta = db.ta.find(t => t.mahasiswaId === mhs.id)
   if (!ta)
     throw new ApiError('Anda belum mengajukan tugas akhir.', 404)

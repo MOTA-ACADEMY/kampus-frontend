@@ -82,6 +82,25 @@ export function mahasiswaByNim(nim: string) {
   return m
 }
 
+/** Batas masa studi dalam semester kalender: masa studi jenjang + semester cuti (cuti tidak dihitung). */
+export function batasStudi(mhs: MasterRecord) {
+  const prodi = mockTable('prodi').find(p => p.id === mhs.prodiId)
+  const jenjang = mockTable('jenjang').find(j => j.id === prodi?.jenjangId)
+  const sedangCuti = mockTable('status-mahasiswa').find(s => s.id === mhs.statusId)?.kode === 'C'
+  return Number(jenjang?.masaStudiMaks ?? 14) + khsMahasiswa(mhs).filter(s => s.status === 'Cuti').length + (sedangCuti ? 1 : 0)
+}
+
+/** Pesan bila status mahasiswa (cuti, non-aktif, lulus, ...) tidak boleh mengikuti kegiatan akademik. */
+export function blokirStatus(mhs: MasterRecord): string | undefined {
+  const status = mockTable('status-mahasiswa').find(s => s.id === mhs.statusId)
+  return status?.bolehKrs ? undefined : `Status Anda saat ini ${str(status?.nama) || 'belum ditetapkan'}, jadi kegiatan akademik semester ini tidak tersedia.`
+}
+export function pastikanAktif(mhs: MasterRecord) {
+  const pesan = blokirStatus(mhs)
+  if (pesan)
+    throw new ApiError(pesan, 403, 'STATUS_TIDAK_AKTIF')
+}
+
 export function dosenByUsername(username: string) {
   const d = mockTable('dosen').find(r => r.nip === username || r.nidn === username)
   if (!d)
@@ -130,9 +149,12 @@ export function nilaiTerbaik(mhs: MasterRecord) {
   return best
 }
 
+/** Batas SKS semester 1–2 (SN-Dikti: maksimal 20 SKS); mulai semester 3 mengikuti IPS semester lalu. */
+const MAKS_SKS_AWAL = 20
+
 export function maksSksDari(ips: number | null, semester: number) {
   if (semester <= 2 || ips === null)
-    return 24
+    return MAKS_SKS_AWAL
   const aturan = mockTable('beban-sks').find(b => ips >= Number(b.ipsMin) && ips <= Number(b.ipsMax))
   return Number(aturan?.maksSks ?? 24)
 }

@@ -323,6 +323,13 @@ const dosenDefs: [string, 'L' | 'P', string, string, number, 'S2' | 'S3', string
   ['Prof. Dr. Ir. Suharto Wibowo, M.Sc.', 'L', 'prodi-ts', 'jf-gb', 8, 'S3'],
 ]
 
+/** NIP 18 digit: tanggal lahir, TMT, jenis kelamin, nomor urut. Diturunkan dari satu angka acak 0–1. */
+function buatNip(r: number, jk: string, no: number) {
+  const n = Math.floor(r * 1e6)
+  const lahir = 1965 + n % 25
+  return `${lahir}${pad(n % 12 + 1, 2)}${pad(n % 28 + 1, 2)}${lahir + 27}${n % 2 ? '04' : '12'}${jk === 'L' ? 1 : 2}${pad(no, 3)}`
+}
+
 const dosen: MasterRecord[] = dosenDefs.map(([nm, jk, prodiId, jf, pg, pend, status], i) => {
   const no = i + 1
   const isSiti = nm.startsWith('Dr. Siti Rahmawati')
@@ -330,7 +337,7 @@ const dosen: MasterRecord[] = dosenDefs.map(([nm, jk, prodiId, jf, pg, pend, sta
   return {
     id: `dsn-${pad(no, 2)}`,
     nidn: isSiti ? '0412058701' : `04${pad(Math.floor(rand() * 99999999), 8)}`,
-    nip: isSiti ? '198705122015041001' : `19${pad(Math.floor(rand() * 9999999999999999), 16)}`,
+    nip: isSiti ? '198705122015041001' : buatNip(rand(), String(jk), no),
     nama: nm,
     jenisKelamin: jk,
     prodiId,
@@ -511,7 +518,7 @@ const bebanSks: MasterRecord[] = [
   { id: 'bs-2', ipsMin: 1.5, ipsMax: 1.99, maksSks: 18, keterangan: '' },
   { id: 'bs-3', ipsMin: 2, ipsMax: 2.49, maksSks: 20, keterangan: '' },
   { id: 'bs-4', ipsMin: 2.5, ipsMax: 2.99, maksSks: 22, keterangan: '' },
-  { id: 'bs-5', ipsMin: 3, ipsMax: 4, maksSks: 24, keterangan: 'Semester 1 & 2 mengikuti paket prodi.' },
+  { id: 'bs-5', ipsMin: 3, ipsMax: 4, maksSks: 24, keterangan: 'Semester 1 & 2 maksimal 20 SKS.' },
 ]
 
 const predikatKelulusan: MasterRecord[] = [
@@ -560,6 +567,18 @@ const pengaturanTa: MasterRecord[] = [
   { id: 'pengaturan-ta', minPembimbing: 2, minPenguji: 2, minBimbinganProposal: 3, minBimbinganHasil: 3, minBimbinganAkhir: 3, nilaiLulus: 55 },
 ]
 
+// ===================== LAYANAN AKADEMIK =====================
+const jenisSurat: MasterRecord[] = [
+  { id: 'js-ska', kode: 'SKA', nama: 'Surat Keterangan Aktif Kuliah', untuk: 'Mahasiswa aktif', penandatangan: 'Kepala Biro Akademik', perluTujuan: false, labelKeperluan: 'Keperluan', contohKeperluan: 'mis. tunjangan anak pada instansi orang tua', pembuka: 'Yang bertanda tangan di bawah ini menerangkan dengan sebenarnya bahwa:', isi: 'adalah mahasiswa aktif {kampus} pada semester {semester}, {periode}.\n\nSurat keterangan ini dibuat untuk keperluan: {keperluan}.', keterangan: 'Bukti terdaftar sebagai mahasiswa aktif semester ini.', aktif: true },
+  { id: 'js-spp', kode: 'SPP', nama: 'Surat Pengantar Penelitian', untuk: 'Mahasiswa aktif', penandatangan: 'Dekan', perluTujuan: true, labelKeperluan: 'Topik penelitian', contohKeperluan: 'mis. Evaluasi kebergunaan aplikasi layanan publik', pembuka: 'Dengan hormat,\nBersama surat ini kami sampaikan bahwa mahasiswa berikut:', isi: 'bermaksud melakukan penelitian di instansi yang Bapak/Ibu pimpin dengan topik: {keperluan}.\n\nKami mohon Bapak/Ibu berkenan memberikan izin dan data yang diperlukan. Atas perhatian dan kerja samanya kami ucapkan terima kasih.', keterangan: 'Izin penelitian atau pengambilan data ke instansi.', aktif: true },
+  { id: 'js-srb', kode: 'SRB', nama: 'Surat Rekomendasi Beasiswa', untuk: 'Mahasiswa aktif', penandatangan: 'Dekan', perluTujuan: false, labelKeperluan: 'Nama beasiswa', contohKeperluan: 'mis. Beasiswa Prestasi Daerah 2027', pembuka: 'Yang bertanda tangan di bawah ini menerangkan bahwa:', isi: 'adalah mahasiswa aktif semester {semester} dengan IPK {ipk} dan {sks} SKS lulus.\n\nKami merekomendasikan yang bersangkutan untuk: {keperluan}.', keterangan: 'Mencantumkan IPK dan jumlah SKS terakhir.', aktif: true },
+  { id: 'js-skl', kode: 'SKL', nama: 'Surat Keterangan Lulus', untuk: 'Lulusan', penandatangan: 'Dekan', perluTujuan: false, labelKeperluan: 'Keperluan', contohKeperluan: 'mis. melamar pekerjaan', pembuka: 'Yang bertanda tangan di bawah ini menerangkan dengan sebenarnya bahwa:', isi: 'telah dinyatakan lulus dari program studi {prodi} dengan IPK {ipk}.\n\nSurat keterangan ini berlaku sampai ijazah diterbitkan dan dibuat untuk keperluan: {keperluan}.', keterangan: 'Pengganti sementara sebelum ijazah terbit.', aktif: true },
+]
+
+const pengaturanLayanan: MasterRecord[] = [
+  { id: 'pengaturan-layanan', minSemesterCuti: 2, maksCuti: 4 },
+]
+
 export const masterSeed: Record<string, MasterRecord[]> = {
   'perguruan-tinggi': perguruanTinggi,
   'jenjang': jenjang,
@@ -594,4 +613,6 @@ export const masterSeed: Record<string, MasterRecord[]> = {
   'persyaratan-kp': persyaratanKp,
   'template-dokumen': templateDokumen,
   'pengaturan-ta': pengaturanTa,
+  'jenis-surat': jenisSurat,
+  'pengaturan-layanan': pengaturanLayanan,
 }

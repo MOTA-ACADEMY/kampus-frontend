@@ -52,7 +52,7 @@ function update(key: string, value: unknown) {
         :field="field"
         :relation-options="field.relation ? relationOptions(field, form, entity.key) : undefined"
         :invalid="!!errors[field.key]"
-        :disabled="disabled || locked?.includes(field.key)"
+        :disabled="disabled || locked?.includes(field.key) || (field.createOnly && !!form.id)"
         @update:model-value="v => update(field.key, v)"
       />
       <p v-if="errors[field.key]" class="text-xs text-destructive">

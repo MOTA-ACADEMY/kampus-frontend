@@ -126,5 +126,7 @@ export interface KrsDetail {
   periode: { id: string, nama: string }
   /** Masa pengisian KRS */
   jendela: { mulai: string, selesai: string, buka: boolean, demoDibuka: boolean }
+  /** Alasan KRS tidak bisa diisi karena status mahasiswa (mis. cuti) */
+  blokir?: string
   kelasDipilih: KelasKuliahView[]
 }

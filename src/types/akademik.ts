@@ -81,6 +81,7 @@ export interface MahasiswaDashboard {
     dosenWali: string
     status: string
     statusKode: string
+    bolehKrs: boolean
     kelasProgram: string
   }
   periode: PeriodeRingkas | null
