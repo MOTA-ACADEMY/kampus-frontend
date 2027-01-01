@@ -1,7 +1,7 @@
 import type { BerkasKp, KerjaPraktek, KpTahap, LogbookEntry } from '@/types/kp'
 import type { MasterRecord } from '@/types/master'
 import { tanggalLokal } from '@/lib/format'
-import { DEMO_NIM, seeded } from './perkuliahan'
+import { CALON_LULUS, DEMO_NIM, seeded } from './perkuliahan'
 
 /*
  * Data tiruan Kerja Praktek: beberapa mahasiswa di tahap yang berbeda-beda
@@ -69,9 +69,9 @@ const rencana: Rencana[] = [
   ['prodi-ti', 2023, 'bimbingan', 'dsn-04'],
   ['prodi-ti', 2023, 'bimbingan', 'dsn-04'],
   ['prodi-ti', 2022, 'seminar-pembimbing', 'dsn-04'],
-  ['prodi-ti', 2022, 'seminar-jadwal', 'dsn-05'],
-  ['prodi-ti', 2022, 'seminar-dijadwalkan', 'dsn-02'],
-  ['prodi-ti', 2022, 'dokumen', 'dsn-04'],
+  ['prodi-si', 2023, 'seminar-jadwal', 'dsn-05'],
+  ['prodi-si', 2023, 'seminar-dijadwalkan', 'dsn-02'],
+  ['prodi-si', 2023, 'dokumen', 'dsn-04'],
   ['prodi-ti', 2022, 'selesai', 'dsn-03'],
   ['prodi-si', 2023, 'bimbingan', 'dsn-07'],
 ]
@@ -84,7 +84,7 @@ export function seedKp(t: Tables, periode: MasterRecord): KerjaPraktek[] {
   const result: KerjaPraktek[] = []
 
   rencana.forEach(([prodiId, angkatan, target, pembimbingId], idx) => {
-    const mhs = t('mahasiswa').find(m => m.prodiId === prodiId && m.angkatan === angkatan && m.statusId === 'st-a' && m.nim !== DEMO_NIM && !dipakai.has(m.id))
+    const mhs = t('mahasiswa').find(m => m.prodiId === prodiId && m.angkatan === angkatan && m.statusId === 'st-a' && m.nim !== DEMO_NIM && !CALON_LULUS.includes(String(m.nim)) && !dipakai.has(m.id))
     if (!mhs)
       return
     dipakai.add(mhs.id)

@@ -7,6 +7,7 @@ import { http, mockDelay } from '../http'
 import { mockTable } from './master.service'
 import { khsLengkap, ringkasan } from './nilai.mock'
 import { db, dosenByUsername, krsAktif, mahasiswaByNim, toView } from './perkuliahan.mock'
+import { sksSyaratLulus } from './yudisium.mock'
 
 /*
  * Kontrak endpoint backend (rencana):
@@ -193,7 +194,7 @@ export async function fetchMahasiswaDashboard(user: User): Promise<MahasiswaDash
     semesterKe: r.semesterKe,
     ipk: r.ipk,
     sksLulus: r.sksLulus,
-    sksTarget: 144,
+    sksTarget: sksSyaratLulus(mhs),
     riwayat,
     krs: {
       status: krs ? statusLabel[krs.status] : 'Belum diisi',

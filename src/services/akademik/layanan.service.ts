@@ -6,12 +6,13 @@ import { USE_MOCK } from '@/config/site'
 import { allowedProdiIds, levelOf } from '@/lib/admin-scope'
 import { formatRentang, waktuLokal } from '@/lib/format'
 import { ApiError, http, mockDelay } from '../http'
-import { db as kpDb } from './kp.mock'
+import { db as kpDb, persist as persistKp } from './kp.mock'
 import { cari, db, jendelaCuti, persist, susunSurat, terbitkan } from './layanan.mock'
 import { mockPatch, mockTable } from './master.service'
-import { khsBerjalan, ringkasan } from './nilai.mock'
+import { khsBerjalan, persist as persistNilai, ringkasan } from './nilai.mock'
 import { batasStudi, clone, dosenByUsername, khsMahasiswa, krsAktif, mahasiswaByNim, periodeAktif, persist as persistPerkuliahan } from './perkuliahan.mock'
 import { db as taDb } from './ta.mock'
+import { kelulusanMhs } from './yudisium.mock'
 
 /*
  * Layanan akademik.
@@ -106,15 +107,20 @@ function dampak(mhs: MasterRecord, statusBaru?: MasterRecord): string[] {
 
 const statusByKode = (kode: string) => mockTable('status-mahasiswa').find(s => s.kode === kode)
 
-function terapkanStatus(mhs: MasterRecord, statusBaru: MasterRecord, info: { oleh: string, alasan: string, noSk?: string }) {
+/** Ubah status + catat riwayat. Pemanggil wajib memanggil `persist` layanan. */
+export function terapkanStatus(mhs: MasterRecord, statusBaru: MasterRecord, info: { oleh: string, alasan: string, noSk?: string }) {
   const krs = krsAkanBatal(mhs, statusBaru)
   if (krs) {
     krs.kelasIds = []
     krs.status = 'draft'
     krs.catatanWali = undefined
     krs.riwayat.push({ status: 'draft', waktu: waktuLokal(), oleh: info.oleh, catatan: `KRS dibatalkan: status menjadi ${str(statusBaru.nama)}` })
-    persistPerkuliahan()
   }
+  // Data awal KRS, KP, dan nilai dibangkitkan dari status mahasiswa: simpan dulu supaya tidak
+  // berubah saat halaman dimuat ulang
+  persistPerkuliahan()
+  persistKp()
+  persistNilai()
   db.log.push({
     id: `ls-${crypto.randomUUID().slice(0, 8)}`,
     mahasiswaId: mhs.id,
@@ -166,16 +172,18 @@ function rowStatus(mhs: MasterRecord): MahasiswaStatusRow {
   const r = ringkasan(mhs)
   const status = statusMhs(mhs)
   const krs = krsAktif(mhs.id)
+  // Lulusan: hasil resmi dari yudisium
+  const lulus = kelulusanMhs(mhs.id)
   return {
     id: mhs.id,
     nim: r.nim,
     nama: r.nama,
     prodi: r.prodi,
     angkatan: r.angkatan,
-    semesterKe: r.semesterKe,
+    semesterKe: lulus?.masaStudi ?? r.semesterKe,
     batasSemester: batasStudi(mhs),
-    ipk: r.ipk,
-    sksLulus: r.sksLulus,
+    ipk: lulus?.ipk ?? r.ipk,
+    sksLulus: lulus?.sksLulus ?? r.sksLulus,
     statusId: str(mhs.statusId),
     statusKode: str(status?.kode),
     status: str(status?.nama),

@@ -34,12 +34,12 @@ const perguruanTinggi: MasterRecord[] = [{
 }]
 
 const jenjang: MasterRecord[] = [
-  { id: 'jj-d3', kode: '22', nama: 'D3', masaStudi: 6, masaStudiMaks: 10, urutan: 1 },
-  { id: 'jj-d4', kode: '23', nama: 'D4', masaStudi: 8, masaStudiMaks: 14, urutan: 2 },
-  { id: 'jj-s1', kode: '30', nama: 'S1', masaStudi: 8, masaStudiMaks: 14, urutan: 3 },
-  { id: 'jj-prof', kode: '31', nama: 'Profesi', masaStudi: 2, masaStudiMaks: 6, urutan: 4 },
-  { id: 'jj-s2', kode: '35', nama: 'S2', masaStudi: 4, masaStudiMaks: 8, urutan: 5 },
-  { id: 'jj-s3', kode: '40', nama: 'S3', masaStudi: 6, masaStudiMaks: 14, urutan: 6 },
+  { id: 'jj-d3', kode: '22', nama: 'D3', masaStudi: 6, masaStudiMaks: 10, sksLulus: 108, ipkLulus: 2, urutan: 1 },
+  { id: 'jj-d4', kode: '23', nama: 'D4', masaStudi: 8, masaStudiMaks: 14, sksLulus: 144, ipkLulus: 2, urutan: 2 },
+  { id: 'jj-s1', kode: '30', nama: 'S1', masaStudi: 8, masaStudiMaks: 14, sksLulus: 144, ipkLulus: 2, urutan: 3 },
+  { id: 'jj-prof', kode: '31', nama: 'Profesi', masaStudi: 2, masaStudiMaks: 6, sksLulus: 36, ipkLulus: 3, urutan: 4 },
+  { id: 'jj-s2', kode: '35', nama: 'S2', masaStudi: 4, masaStudiMaks: 8, sksLulus: 36, ipkLulus: 3, urutan: 5 },
+  { id: 'jj-s3', kode: '40', nama: 'S3', masaStudi: 6, masaStudiMaks: 14, sksLulus: 42, ipkLulus: 3, urutan: 6 },
 ]
 
 const fakultas: MasterRecord[] = [
@@ -102,12 +102,13 @@ const kalenderAkademik: MasterRecord[] = [
   { id: 'kal-09', periodeId: 'per-20261', kegiatan: 'Ujian Akhir Semester', mulai: '2027-01-04', selesai: '2027-01-15', keterangan: '' },
   { id: 'kal-10', periodeId: 'per-20261', kegiatan: 'Input Nilai', mulai: '2027-01-11', selesai: '2027-01-25', keterangan: 'Batas akhir dosen mengunggah nilai.' },
   { id: 'kal-11', periodeId: 'per-20261', kegiatan: 'Yudisium', mulai: '2027-01-27', selesai: '2027-01-27', keterangan: '' },
+  { id: 'kal-13', periodeId: 'per-20261', kegiatan: 'Pendaftaran Yudisium', mulai: '2026-12-14', selesai: '2027-01-22', keterangan: 'Pendaftaran dan unggah dokumen yudisium.' },
   { id: 'kal-12', periodeId: 'per-20252', kegiatan: 'Wisuda', mulai: '2026-08-29', selesai: '2026-08-29', keterangan: 'Wisuda periode II tahun 2026.' },
 ]
 
 // ===================== KURIKULUM =====================
 const kurikulum: MasterRecord[] = [
-  { id: 'kur-ti-2024', kode: 'TI-2024', tahunBerlaku: 2024, nama: 'Kurikulum OBE 2024 Teknik Informatika', prodiId: 'prodi-ti', sksWajib: 132, sksPilihan: 12, aktif: true },
+  { id: 'kur-ti-2024', kode: 'TI-2024', tahunBerlaku: 2024, nama: 'Kurikulum OBE 2024 Teknik Informatika', prodiId: 'prodi-ti', sksWajib: 135, sksPilihan: 9, aktif: true },
   { id: 'kur-ti-2020', kode: 'TI-2020', tahunBerlaku: 2020, nama: 'Kurikulum MBKM 2020 Teknik Informatika', prodiId: 'prodi-ti', sksWajib: 134, sksPilihan: 10, aktif: false },
   { id: 'kur-si-2024', kode: 'SI-2024', tahunBerlaku: 2024, nama: 'Kurikulum OBE 2024 Sistem Informasi', prodiId: 'prodi-si', sksWajib: 130, sksPilihan: 14, aktif: true },
   { id: 'kur-mnj-2024', kode: 'MNJ-2024', tahunBerlaku: 2024, nama: 'Kurikulum OBE 2024 Manajemen', prodiId: 'prodi-mnj', sksWajib: 128, sksPilihan: 16, aktif: true },
@@ -160,6 +161,20 @@ const mkTi: MkDef[] = [
   ['TIF702', 'Etika Profesi', 7, 2, 0, 'Wajib'],
   ['TIF703', 'Proposal Tugas Akhir', 7, 2, 0, 'Wajib', ['TIF602']],
   ['TIF801', 'Tugas Akhir', 8, 0, 6, 'Wajib', ['TIF703']],
+  // Kelasnya dijadwalkan terakhir (lihat seedKelas) supaya jadwal skenario demo tidak bergeser
+  ['TIF507', 'Basis Data Lanjut', 5, 2, 1, 'Wajib', ['TIF301']],
+  ['TIF508', 'Grafika Komputer', 5, 2, 1, 'Wajib', ['TIF204']],
+  ['TIF607', 'Sistem Terdistribusi', 6, 3, 0, 'Wajib', ['TIF403']],
+  ['TIF608', 'Pengujian Perangkat Lunak', 6, 2, 1, 'Wajib', ['TIF404']],
+  ['TIF609', 'Penambangan Data', 6, 2, 1, 'Wajib', ['TIF304']],
+  ['TIF610', 'Arsitektur Perangkat Lunak', 6, 3, 0, 'Wajib', ['TIF404']],
+  ['TIF704', 'Proyek Perangkat Lunak', 7, 1, 2, 'Wajib', ['TIF504']],
+  ['TIF705', 'Internet of Things', 7, 2, 1, 'Wajib', ['TIF403']],
+  ['TIF706', 'Tata Kelola Teknologi Informasi', 7, 3, 0, 'Wajib'],
+  ['TIF707', 'Hukum dan Kebijakan Siber', 7, 3, 0, 'Wajib'],
+  ['TIF708', 'Analisis Big Data', 7, 2, 1, 'Pilihan', ['TIF503']],
+  ['TIF709', 'Realitas Virtual dan Tertambah', 7, 2, 1, 'Pilihan', ['TIF508']],
+  ['TIF802', 'Kapita Selekta Informatika', 8, 3, 0, 'Wajib'],
 ]
 const mkSi: MkDef[] = [
   ['SIF101', 'Pengantar Sistem Informasi', 1, 3, 0, 'Wajib'],
@@ -522,7 +537,7 @@ const bebanSks: MasterRecord[] = [
 ]
 
 const predikatKelulusan: MasterRecord[] = [
-  { id: 'pk-1', nama: 'Dengan Pujian (Cum Laude)', ipkMin: 3.51, ipkMax: 4, keterangan: 'Masa studi maksimal n+1 semester, tanpa nilai D/E.' },
+  { id: 'pk-1', nama: 'Dengan Pujian (Cum Laude)', ipkMin: 3.51, ipkMax: 4, tambahSemester: 1, tanpaNilaiD: true, keterangan: '' },
   { id: 'pk-2', nama: 'Sangat Memuaskan', ipkMin: 3.01, ipkMax: 3.5, keterangan: '' },
   { id: 'pk-3', nama: 'Memuaskan', ipkMin: 2.76, ipkMax: 3, keterangan: '' },
   { id: 'pk-4', nama: 'Cukup', ipkMin: 2, ipkMax: 2.75, keterangan: '' },
@@ -572,11 +587,19 @@ const jenisSurat: MasterRecord[] = [
   { id: 'js-ska', kode: 'SKA', nama: 'Surat Keterangan Aktif Kuliah', untuk: 'Mahasiswa aktif', penandatangan: 'Kepala Biro Akademik', perluTujuan: false, labelKeperluan: 'Keperluan', contohKeperluan: 'mis. tunjangan anak pada instansi orang tua', pembuka: 'Yang bertanda tangan di bawah ini menerangkan dengan sebenarnya bahwa:', isi: 'adalah mahasiswa aktif {kampus} pada semester {semester}, {periode}.\n\nSurat keterangan ini dibuat untuk keperluan: {keperluan}.', keterangan: 'Bukti terdaftar sebagai mahasiswa aktif semester ini.', aktif: true },
   { id: 'js-spp', kode: 'SPP', nama: 'Surat Pengantar Penelitian', untuk: 'Mahasiswa aktif', penandatangan: 'Dekan', perluTujuan: true, labelKeperluan: 'Topik penelitian', contohKeperluan: 'mis. Evaluasi kebergunaan aplikasi layanan publik', pembuka: 'Dengan hormat,\nBersama surat ini kami sampaikan bahwa mahasiswa berikut:', isi: 'bermaksud melakukan penelitian di instansi yang Bapak/Ibu pimpin dengan topik: {keperluan}.\n\nKami mohon Bapak/Ibu berkenan memberikan izin dan data yang diperlukan. Atas perhatian dan kerja samanya kami ucapkan terima kasih.', keterangan: 'Izin penelitian atau pengambilan data ke instansi.', aktif: true },
   { id: 'js-srb', kode: 'SRB', nama: 'Surat Rekomendasi Beasiswa', untuk: 'Mahasiswa aktif', penandatangan: 'Dekan', perluTujuan: false, labelKeperluan: 'Nama beasiswa', contohKeperluan: 'mis. Beasiswa Prestasi Daerah 2027', pembuka: 'Yang bertanda tangan di bawah ini menerangkan bahwa:', isi: 'adalah mahasiswa aktif semester {semester} dengan IPK {ipk} dan {sks} SKS lulus.\n\nKami merekomendasikan yang bersangkutan untuk: {keperluan}.', keterangan: 'Mencantumkan IPK dan jumlah SKS terakhir.', aktif: true },
-  { id: 'js-skl', kode: 'SKL', nama: 'Surat Keterangan Lulus', untuk: 'Lulusan', penandatangan: 'Dekan', perluTujuan: false, labelKeperluan: 'Keperluan', contohKeperluan: 'mis. melamar pekerjaan', pembuka: 'Yang bertanda tangan di bawah ini menerangkan dengan sebenarnya bahwa:', isi: 'telah dinyatakan lulus dari program studi {prodi} dengan IPK {ipk}.\n\nSurat keterangan ini berlaku sampai ijazah diterbitkan dan dibuat untuk keperluan: {keperluan}.', keterangan: 'Pengganti sementara sebelum ijazah terbit.', aktif: true },
+  { id: 'js-skl', kode: 'SKL', nama: 'Surat Keterangan Lulus', untuk: 'Lulusan', penandatangan: 'Dekan', perluTujuan: false, labelKeperluan: 'Keperluan', contohKeperluan: 'mis. melamar pekerjaan', pembuka: 'Yang bertanda tangan di bawah ini menerangkan dengan sebenarnya bahwa:', isi: 'telah dinyatakan lulus dari program studi {prodi} pada tanggal {tanggalLulus} dengan IPK {ipk} dan predikat {predikat}.\n\nSurat keterangan ini berlaku sampai ijazah diterbitkan dan dibuat untuk keperluan: {keperluan}.', keterangan: 'Pengganti sementara sebelum ijazah terbit.', aktif: true },
 ]
 
 const pengaturanLayanan: MasterRecord[] = [
   { id: 'pengaturan-layanan', minSemesterCuti: 2, maksCuti: 4 },
+]
+
+const persyaratanYudisium: MasterRecord[] = [
+  { id: 'py-1', nama: 'Surat bebas pustaka', wajib: true, keterangan: 'Diterbitkan perpustakaan setelah semua pinjaman dikembalikan.', aktif: true },
+  { id: 'py-2', nama: 'Bukti bebas tunggakan keuangan', wajib: true, keterangan: 'Diterbitkan bagian keuangan.', aktif: true },
+  { id: 'py-3', nama: 'Sertifikat kemampuan bahasa Inggris', wajib: true, keterangan: 'Maksimal diterbitkan 2 tahun terakhir.', aktif: true },
+  { id: 'py-4', nama: 'Ijazah terakhir', wajib: true, keterangan: 'Dipakai untuk mencocokkan nama dan tanggal lahir di ijazah.', aktif: true },
+  { id: 'py-5', nama: 'Sertifikat prestasi atau organisasi', wajib: false, keterangan: 'Bahan Surat Keterangan Pendamping Ijazah (SKPI).', aktif: true },
 ]
 
 export const masterSeed: Record<string, MasterRecord[]> = {
@@ -613,6 +636,7 @@ export const masterSeed: Record<string, MasterRecord[]> = {
   'persyaratan-kp': persyaratanKp,
   'template-dokumen': templateDokumen,
   'pengaturan-ta': pengaturanTa,
+  'persyaratan-yudisium': persyaratanYudisium,
   'jenis-surat': jenisSurat,
   'pengaturan-layanan': pengaturanLayanan,
 }

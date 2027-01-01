@@ -6,6 +6,7 @@ import { loadDemo, saveDemo } from '@/mocks/demo-store'
 import { mockTable } from './master.service'
 import { ringkasan } from './nilai.mock'
 import { periodeAktif } from './perkuliahan.mock'
+import { kelulusanMhs, db as yudisiumDb } from './yudisium.mock'
 
 /** "Database" tiruan layanan akademik + penyusun isi surat (hanya saat VITE_USE_MOCK = true). */
 
@@ -19,7 +20,7 @@ export const cari = (entity: string, id: unknown) => mockTable(entity).find(r =>
 const romawi = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 
 /** Pejabat yang masih menjabat; bila belum didata, pakai dekan/kaprodi dari data fakultas & prodi. */
-function penandatangan(jabatan: string, prodi?: MasterRecord, fakultas?: MasterRecord): Surat['penandatangan'] {
+export function penandatangan(jabatan: string, prodi?: MasterRecord, fakultas?: MasterRecord): Surat['penandatangan'] {
   const unit = jabatan === 'Dekan' ? str(fakultas?.nama) : jabatan === 'Ketua Program Studi' ? str(prodi?.nama) : ''
   const hariIni = tanggalLokal()
   const pejabat = mockTable('pejabat').find(p => p.jabatan === jabatan && (!unit || p.unit === unit) && (!p.selesai || str(p.selesai) >= hariIni))
@@ -32,6 +33,17 @@ function penandatangan(jabatan: string, prodi?: MasterRecord, fakultas?: MasterR
   }
 }
 
+export function kopSurat(fakultas?: MasterRecord): Surat['kop'] {
+  const pt = mockTable('perguruan-tinggi')[0]
+  return {
+    nama: str(pt?.nama),
+    unit: str(fakultas?.nama),
+    alamat: [pt?.alamat, pt?.kota, pt?.kodePos].map(str).filter(Boolean).join(', '),
+    kontak: [pt?.telepon, pt?.email, pt?.website].map(str).filter(Boolean).join(' · '),
+    kota: str(pt?.kota),
+  }
+}
+
 /** Susun isi surat dari template master `jenis-surat`. Tanpa `nomor` = pratinjau. */
 export function susunSurat(p: Permohonan, tanggal = tanggalLokal(), nomor = ''): Surat {
   const jenis = cari('jenis-surat', p.jenis)
@@ -40,6 +52,8 @@ export function susunSurat(p: Permohonan, tanggal = tanggalLokal(), nomor = ''):
   const fakultas = cari('fakultas', prodi?.fakultasId)
   const pt = mockTable('perguruan-tinggi')[0]
   const r = ringkasan(mhs)
+  // Lulusan memakai hasil resmi dari yudisium
+  const lulus = kelulusanMhs(mhs.id)
   const prodiLengkap = `${str(prodi?.nama)} (${str(cari('jenjang', prodi?.jenjangId)?.nama)})`
   const isian: Record<string, string> = {
     kampus: str(pt?.nama),
@@ -48,9 +62,11 @@ export function susunSurat(p: Permohonan, tanggal = tanggalLokal(), nomor = ''):
     prodi: prodiLengkap,
     semester: String(r.semesterKe),
     periode: str(cari('periode', p.periodeId)?.nama),
-    ipk: formatAngka(r.ipk, 2),
-    sks: String(r.sksLulus),
+    ipk: formatAngka(lulus?.ipk ?? r.ipk, 2),
+    sks: String(lulus?.sksLulus ?? r.sksLulus),
     keperluan: p.keperluan.replace(/\.$/, ''),
+    tanggalLulus: lulus ? formatTanggal(lulus.tanggal, { day: 'numeric', month: 'long', year: 'numeric' }) : '—',
+    predikat: lulus?.predikat ?? '—',
   }
   const isi = (teks: unknown) => str(teks).replace(/\{(\w+)\}/g, (asli, k: string) => isian[k] ?? asli)
   return {
@@ -68,13 +84,7 @@ export function susunSurat(p: Permohonan, tanggal = tanggalLokal(), nomor = ''):
     ],
     isi: isi(jenis?.isi),
     penandatangan: penandatangan(str(jenis?.penandatangan), prodi, fakultas),
-    kop: {
-      nama: str(pt?.nama),
-      unit: str(fakultas?.nama),
-      alamat: [pt?.alamat, pt?.kota, pt?.kodePos].map(str).filter(Boolean).join(', '),
-      kontak: [pt?.telepon, pt?.email, pt?.website].map(str).filter(Boolean).join(' · '),
-      kota: str(pt?.kota),
-    },
+    kop: kopSurat(fakultas),
   }
 }
 
@@ -107,6 +117,12 @@ export const db = loadDemo<LayananDb>(DEMO_KEY, () => {
   const terbit = seed.permohonan.filter(p => p.kategori === 'surat' && p.tahap === 'selesai')
   for (const p of terbit.sort((a, b) => a.riwayat[0]!.waktu.localeCompare(b.riwayat[0]!.waktu)))
     terbitkan(seed.permohonan, p, p.riwayat[0]!.waktu.slice(0, 10))
+  for (const p of yudisiumDb.peserta) {
+    if (p.kelulusan) {
+      const waktu = `${p.kelulusan.tanggal}T10:00:00`
+      seed.log.unshift({ id: `ls-${p.id}`, mahasiswaId: p.mahasiswaId, periode: str(cari('periode', p.periodeId)?.nama), dari: 'Aktif', ke: 'Lulus', waktu, oleh: 'Administrator', alasan: 'Lulus yudisium', noSk: p.kelulusan.noSk })
+    }
+  }
   return { ...seed, dibukaDemo: false }
 })
 export const persist = () => saveDemo(DEMO_KEY, db)

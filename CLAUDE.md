@@ -70,10 +70,15 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
 - Status & surat: aturan di `layanan.service.ts`, jenis perubahan status di `src/config/akademik/layanan.ts`, isi surat
   dari master `jenis-surat`. Status mahasiswa hanya berubah lewat service ini (`statusId` di master ditandai `createOnly`).
   Kegiatan mahasiswa yang butuh status aktif wajib memanggil `pastikanAktif()` (`perkuliahan.mock.ts`).
+- Yudisium: aturan (`syaratLulus`, `hasilStudi`, predikat) di `yudisium.mock.ts`, alur di `yudisium.service.ts`. Batas
+  SKS/IPK dari master `jenjang`, predikat dari `predikat-kelulusan`, dokumen dari `persyaratan-yudisium`. Hasil lulusan
+  dibekukan: baca lewat `kelulusanMhs()`, jangan dihitung ulang. Status Lulus hanya lewat sini. `LULUSAN_AWAL` dan
+  `CALON_LULUS` ada di `src/mocks/akademik/perkuliahan.ts`. Hanya kurikulum TI yang lengkap 144 SKS.
+- Data awal KRS, KP, dan nilai bergantung pada status mahasiswa, jadi `terapkanStatus` menyimpan ketiganya.
 - Saat mencetak, semua elemen `<header>` disembunyikan (`style.css`); jangan pakai `<header>` di dokumen yang dicetak.
 - Waktu/tanggal "sekarang" pakai `tanggalLokal()` / `waktuLokal()` (`src/lib/format.ts`), bukan `toISOString()`.
-- Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `198705122015041001`,
-  `0403037121` (dosen kedua).
+- Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `2022010003` (siap yudisium),
+  `198705122015041001`, `0403037121` (dosen kedua).
 
 ## Rencana backend
 - Backend di repo terpisah **`MOTA-ACADEMY/kampus_backend_rust`** (catatan di folder `docs/` repo itu):

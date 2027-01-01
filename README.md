@@ -22,6 +22,7 @@ Buka http://localhost:5173. Akun demo (kata sandi `password`):
 | Admin Fakultas (FTI) | `admin.fti` | Semua (data Akademik hanya FTI)            |
 | Admin Prodi (TI)  | `admin.ti`     | Semua (data Akademik hanya Teknik Informatika) |
 | Mahasiswa | `2023010045`         | Akademik, E-Learning, CBT, Keuangan        |
+| Mahasiswa akhir (siap yudisium) | `2022010003` | Akademik, E-Learning, CBT, Keuangan |
 | Dosen     | `198705122015041001` | Akademik, E-Learning, CBT, Dosen           |
 | Dosen 2 (pembimbing kedua tugas akhir) | `0403037121` | Akademik, E-Learning, CBT, Dosen |
 
@@ -89,6 +90,10 @@ Sudah bisa dicoba:
   TA terkunci; perubahannya tercatat di riwayat. Dosen memantau lewat menu **Mahasiswa Wali**.
 - **Layanan Surat**: mahasiswa meminta surat → admin menerbitkan (nomor otomatis) → mahasiswa mencetak.
   Jenis dan isi surat diatur di master **Jenis Surat**.
+- **Yudisium & Kelulusan**: syarat lulus dicek otomatis (SKS, IPK, MK wajib, tugas akhir, masa studi) →
+  mahasiswa mendaftar → admin memeriksa berkas → Admin Fakultas/Universitas menetapkan kelulusan dengan SK
+  → status menjadi Lulus, nomor ijazah dicatat, daftar lulusan per SK bisa dicetak. Batas SKS/IPK diatur di
+  master **Jenjang**, aturan predikat di **Predikat Kelulusan**, dokumen di **Dokumen Yudisium**.
 
 Menu lain (RPS, Monitoring, dst.) tampil dengan label *Segera*.
 
@@ -139,6 +144,15 @@ Skenario demo Surat & Status:
 3. **Mahasiswa** → aktifkan *Buka masa pengajuan cuti* → ajukan cuti → **Dosen** → **Mahasiswa Wali** → setujui.
 4. **Admin Prodi** → **Status Mahasiswa** → isi nomor SK → setujui. KRS mahasiswa terkunci dan statusnya menjadi Cuti.
    Pengunduran diri hanya bisa diputuskan **Admin Universitas** (contoh: Syifa Nugraha).
+
+Skenario demo Yudisium:
+1. **Mahasiswa Akhir** → **Yudisium**: semua syarat sudah terpenuhi → unggah dokumen → **Kirim pendaftaran**.
+2. **Admin Prodi** → **Yudisium & Kelulusan** → buka pendaftarannya → **Berkas lengkap** (atau kembalikan).
+3. **Admin Fakultas** → tab *Siap ditetapkan* → centang peserta → **Tetapkan kelulusan** dengan nomor SK.
+4. Tab *Lulusan*: isi nomor ijazah, cetak **Daftar lulusan**. Mahasiswa melihat predikatnya dan bisa meminta
+   Surat Keterangan Lulus.
+
+Hanya kurikulum Teknik Informatika yang lengkap 144 SKS; kurikulum prodi lain masih contoh sebagian.
 
 ## Variabel lingkungan
 

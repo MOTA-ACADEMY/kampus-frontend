@@ -22,6 +22,7 @@ import { useKpAdminStore, useKpBimbinganStore, useKpStore } from '@/stores/kp'
 import { useLayananAdminStore, useLayananStore, useMahasiswaWaliStore } from '@/stores/layanan'
 import { useNilaiStore } from '@/stores/nilai'
 import { useTaAdminStore, useTaBimbinganStore, useTaStore } from '@/stores/ta'
+import { useYudisiumAdminStore, useYudisiumStore } from '@/stores/yudisium'
 import { useKrsStore } from '@/stores/krs'
 import { useMahasiswaAkademikStore } from '@/stores/mahasiswaAkademik'
 import { useMasterDataStore } from '@/stores/masterData'
@@ -38,7 +39,7 @@ const kpStore = useKpStore()
 const kpBimbingan = useKpBimbinganStore()
 const kpAdmin = useKpAdminStore()
 const nilaiStore = useNilaiStore()
-const layananStores = [useLayananStore(), useMahasiswaWaliStore(), useLayananAdminStore()]
+const layananStores = [useYudisiumStore(), useYudisiumAdminStore(), useLayananStore(), useMahasiswaWaliStore(), useLayananAdminStore()]
 const taStores = [useTaStore(), useTaBimbinganStore(), useTaAdminStore()]
 const resetOpen = ref(false)
 const router = useRouter()

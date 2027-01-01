@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Surat } from '@/types/layanan'
 import { formatTanggal } from '@/lib/format'
+import KopSurat from './KopSurat.vue'
 
 /** Lembar surat siap cetak. Selalu hitam di atas putih, juga di mode gelap. */
 defineProps<{ surat: Surat }>()
@@ -9,21 +10,7 @@ const panjang = (iso: string) => formatTanggal(iso, { day: 'numeric', month: 'lo
 
 <template>
   <article class="bg-white p-6 text-[0.9rem] leading-relaxed text-black sm:p-12 print:p-0">
-    <!-- Bukan <header>: elemen itu disembunyikan saat mencetak (style.css) -->
-    <div class="border-b-4 border-double border-black pb-3 text-center">
-      <p class="text-lg font-bold tracking-wide uppercase">
-        {{ surat.kop.nama }}
-      </p>
-      <p class="font-semibold uppercase">
-        {{ surat.kop.unit }}
-      </p>
-      <p class="mt-1 text-xs">
-        {{ surat.kop.alamat }}
-      </p>
-      <p class="text-xs">
-        {{ surat.kop.kontak }}
-      </p>
-    </div>
+    <KopSurat :kop="surat.kop" />
 
     <div class="mt-6 text-center">
       <h2 class="text-base font-bold uppercase underline underline-offset-4">

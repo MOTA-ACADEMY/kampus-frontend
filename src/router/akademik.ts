@@ -171,6 +171,24 @@ export const akademikRoutes: RouteRecordRaw = {
       meta: { title: 'Mahasiswa Wali', navKey: 'mahasiswa-wali', roles: ['dosen'], forbiddenRedirect: 'akademik-dashboard' },
     },
     {
+      path: 'yudisium',
+      name: 'akademik-yudisium',
+      component: () => import('@/views/akademik/YudisiumView.vue'),
+      meta: { title: 'Yudisium', navKey: 'yudisium-saya', roles: ['mahasiswa'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'yudisium-admin',
+      name: 'akademik-yudisium-admin',
+      component: () => import('@/views/akademik/YudisiumAdminView.vue'),
+      meta: { title: 'Yudisium & Kelulusan', navKey: 'yudisium', roles: ['admin'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
+      path: 'yudisium-admin/daftar-lulusan',
+      name: 'akademik-daftar-lulusan',
+      component: () => import('@/views/akademik/DaftarLulusanView.vue'),
+      meta: { title: 'Daftar Lulusan', navKey: 'yudisium', roles: ['admin'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
       path: 'segera/:feature',
       name: 'akademik-segera',
       component: () => import('@/views/akademik/ComingSoonView.vue'),

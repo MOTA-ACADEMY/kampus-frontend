@@ -15,6 +15,7 @@ import { db as layananDb } from './layanan.mock'
 import { mockPatch, mockTable } from './master.service'
 import { khsBerjalan, nilaiTerbaikLengkap, ringkasan } from './nilai.mock'
 import { batasStudi, db, khsMahasiswa, krsAktif, mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
+import { sksSyaratLulus } from './yudisium.mock'
 
 /*
  * Halaman-halaman mahasiswa (data dari sesi; mahasiswa hanya melihat datanya sendiri
@@ -95,7 +96,7 @@ function buildProfil(nim: string): ProfilMahasiswa {
       batasSemester: batasStudi(mhs),
       ipk: r.ipk,
       sksLulus: r.sksLulus,
-      sksTarget: 144,
+      sksTarget: sksSyaratLulus(mhs),
     },
     pribadi: {
       jenisKelamin: jkLabel(mhs.jenisKelamin),

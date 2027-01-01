@@ -58,6 +58,18 @@ export const mockAccounts: MockAccount[] = [
     },
   },
   {
+    // Tugas Akhir sudah selesai: untuk alur yudisium
+    password: 'password',
+    user: {
+      id: 'u-mhs-akhir',
+      username: '2022010003',
+      name: 'Amelia Maharani',
+      email: 'amelia.maharani@student.kampus.ac.id',
+      roles: ['mahasiswa'],
+      identityLabel: 'NIM 2022010003',
+    },
+  },
+  {
     password: 'password',
     user: {
       id: 'u-dosen',

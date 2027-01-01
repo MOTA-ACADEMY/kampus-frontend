@@ -9,13 +9,15 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
 /** Setujui / tolak satu permohonan. Dipakai dosen wali dan admin. */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   judul: string
-  labelSetuju: string
+  /** Kosong = hanya bisa menolak / mengembalikan */
+  labelSetuju?: string
+  labelTolak?: string
   /** Minta nomor SK (keputusan admin atas perubahan status) */
   perluSk?: boolean
   aksi: (input: PutusanInput) => Promise<unknown>
-}>()
+}>(), { labelTolak: 'Tolak' })
 const catatan = ref('')
 const noSk = ref('')
 const busy = ref<'ya' | 'tidak' | null>(null)
@@ -50,14 +52,14 @@ async function kirim(setuju: boolean) {
       <Input id="no-sk" v-model="noSk" class="h-9 bg-card" />
     </div>
     <div class="space-y-1.5">
-      <Label for="catatan-putusan">Catatan (wajib bila ditolak)</Label>
+      <Label for="catatan-putusan">Catatan (wajib bila {{ labelTolak === 'Tolak' ? 'ditolak' : 'dikembalikan' }})</Label>
       <Textarea id="catatan-putusan" v-model="catatan" class="min-h-16 bg-card" />
     </div>
     <div class="flex justify-end gap-2">
       <Button variant="outline" class="text-destructive" :disabled="!!busy" @click="kirim(false)">
-        <Loader2 v-if="busy === 'tidak'" class="animate-spin" /><CircleX v-else /> Tolak
+        <Loader2 v-if="busy === 'tidak'" class="animate-spin" /><CircleX v-else /> {{ labelTolak }}
       </Button>
-      <Button :disabled="!!busy || (perluSk && !noSk.trim())" @click="kirim(true)">
+      <Button v-if="labelSetuju" :disabled="!!busy || (perluSk && !noSk.trim())" @click="kirim(true)">
         <Loader2 v-if="busy === 'ya'" class="animate-spin" /><CircleCheck v-else /> {{ labelSetuju }}
       </Button>
     </div>

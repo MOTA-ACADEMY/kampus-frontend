@@ -95,6 +95,33 @@ const contoh: Contoh[] = [
     latar: 'Pelaku usaha lokal mengalihkan anggaran promosi ke media sosial tanpa mengetahui dampaknya.',
     deskripsi: 'Survei kuantitatif terhadap mahasiswa dan analisis regresi berganda.',
   },
+  {
+    nim: '2022010003',
+    target: 'selesai',
+    pembimbing: ['dsn-04', 'dsn-03'],
+    penguji: ['dsn-01', 'dsn-02'],
+    judul: 'Evaluasi Kebergunaan Aplikasi Layanan Publik dengan System Usability Scale',
+    latar: 'Banyak aplikasi layanan publik diunduh tetapi jarang dipakai kembali karena sulit digunakan.',
+    deskripsi: 'Mengukur kebergunaan tiga aplikasi pemerintah daerah dan menyusun rekomendasi perbaikan antarmuka.',
+  },
+  {
+    nim: '2022010005',
+    target: 'selesai',
+    pembimbing: ['dsn-02', 'dsn-05'],
+    penguji: ['dsn-01', 'dsn-03'],
+    judul: 'Implementasi Progressive Web App untuk Sistem Pemesanan Lapangan Olahraga',
+    latar: 'Pemesanan lapangan masih dilakukan lewat pesan singkat sehingga jadwal sering tumpang tindih.',
+    deskripsi: 'Membangun aplikasi pemesanan yang tetap berfungsi pada jaringan lambat dan menguji penerimaannya.',
+  },
+  {
+    nim: '2022010006',
+    target: 'selesai',
+    pembimbing: ['dsn-05', 'dsn-02'],
+    penguji: ['dsn-03', 'dsn-06'],
+    judul: 'Prediksi Keterlambatan Kelulusan Mahasiswa Menggunakan Gradient Boosting',
+    latar: 'Program studi baru mengetahui mahasiswa berisiko terlambat lulus setelah masa studinya hampir habis.',
+    deskripsi: 'Membangun model prediksi dari riwayat nilai dan membandingkan beberapa algoritma klasifikasi.',
+  },
 ]
 
 const topik: Record<TaUjianJenis, [string, string][]> = {

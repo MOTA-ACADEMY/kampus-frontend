@@ -411,7 +411,7 @@ const cetak = () => window.print()
               Anda belum mengisi KRS untuk {{ store.detail.periode.nama }}
             </p>
             <p class="mt-1 text-sm text-muted-foreground">
-              {{ store.detail.blokir ? 'KRS tersedia lagi setelah status Anda kembali aktif.' : 'Masa pengisian KRS sudah ditutup. Hubungi dosen wali atau bagian akademik program studi.' }}
+              {{ store.detail.blokir ? 'Tidak ada kelas yang diambil semester ini.' : 'Masa pengisian KRS sudah ditutup. Hubungi dosen wali atau bagian akademik program studi.' }}
             </p>
           </div>
           <div v-else class="overflow-x-auto">

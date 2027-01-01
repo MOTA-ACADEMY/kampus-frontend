@@ -29,6 +29,13 @@ const str = (v: unknown) => (v === undefined || v === null ? '' : String(v))
 
 /** Akun demo mahasiswa: KRS belum diisi (untuk alur presentasi) & KP belum diambil. */
 export const DEMO_NIM = '2023010045'
+/** Mahasiswa yang sudah lulus di yudisium sebelumnya (statusnya Lulus sejak data awal). */
+export const LULUSAN_AWAL = ['2022010002', '2022010004', '2022020004', '2022030001', '2022030002', '2022040003', '2022050002', '2022060001', '2022060002', '2022080002']
+/** Tugas Akhir selesai semester ini: calon peserta yudisium. Yang pertama punya akun demo. */
+export const DEMO_NIM_AKHIR = '2022010003'
+export const CALON_LULUS = [DEMO_NIM_AKHIR, '2022010005', '2022010006']
+/** Kelasnya dijadwalkan setelah MK lain supaya jadwal & pengampu skenario demo tidak berubah. */
+const dijadwalkanTerakhir = new Set(['tif507', 'tif508', 'tif607', 'tif608', 'tif609', 'tif610', 'tif704', 'tif705', 'tif706', 'tif707', 'tif708', 'tif709', 'tif802'].map(k => `mk-${k}`))
 const ditunda: Record<string, string[]> = { [DEMO_NIM]: ['mk-tif601'] }
 
 /** Semester ke-berapa mahasiswa pada periode (kode mis. "20261"). */
@@ -63,7 +70,7 @@ export function seedKelas(t: Tables, periode: MasterRecord): KelasKuliah[] {
       continue
     const mks = t('mata-kuliah')
       .filter(mk => mk.prodiId === prodi.id && kurikulumAktif.has(str(mk.kurikulumId)) && mkDitawarkan(mk, ganjil))
-      .sort((a, b) => Number(a.semester) - Number(b.semester))
+      .sort((a, b) => Number(dijadwalkanTerakhir.has(a.id)) - Number(dijadwalkanTerakhir.has(b.id)) || Number(a.semester) - Number(b.semester))
     let d = 0
     for (const mk of mks) {
       const jumlahKelas = prodi.id === 'prodi-ti' && Number(mk.semester) <= 3 && mk.sifat === 'Wajib' ? 2 : 1
@@ -141,7 +148,9 @@ export function mockNilai(mhs: MasterRecord, periodeAktifKode: string, t: Tables
   const base = nim === DEMO_NIM ? 3.35 : 2.55 + rand() * 1.2
   const total = semesterKe(Number(mhs.angkatan), periodeAktifKode) - 1
   const kurikulumAktif = new Set(t('kurikulum').filter(k => k.aktif && k.prodiId === mhs.prodiId).map(k => k.id))
-  const mks = t('mata-kuliah').filter(mk => kurikulumAktif.has(str(mk.kurikulumId)))
+  // Nilai Tugas Akhir hanya dari modul TA, kecuali yang sudah lulus sebelum semester ini
+  const lulus = LULUSAN_AWAL.includes(nim)
+  const mks = t('mata-kuliah').filter(mk => kurikulumAktif.has(str(mk.kurikulumId)) && (lulus || mk.jenis !== 'Tugas Akhir'))
   const skala = [...t('skala-nilai')].sort((a, b) => Number(b.bobot) - Number(a.bobot))
   const skip = new Set(ditunda[nim] ?? [])
   const rows: SemesterNilai[] = []
@@ -157,7 +166,7 @@ export function mockNilai(mhs: MasterRecord, periodeAktifKode: string, t: Tables
       status: 'Aktif',
       nilai: [],
     }
-    if (nim !== DEMO_NIM && sem > 2 && rand() < 0.04) {
+    if (nim !== DEMO_NIM && sem > 2 && rand() < 0.04 && !lulus) {
       row.status = 'Cuti'
       rows.push(row)
       continue
@@ -192,6 +201,8 @@ export function mockNilai(mhs: MasterRecord, periodeAktifKode: string, t: Tables
 function statusAwal(nim: string): KrsStatus | null {
   if (nim === DEMO_NIM)
     return null
+  if (CALON_LULUS.includes(nim))
+    return 'disetujui'
   const r = hash(`krs${nim}`) % 100
   return r < 76 ? 'disetujui' : r < 92 ? 'diajukan' : r < 95 ? 'draft' : null
 }

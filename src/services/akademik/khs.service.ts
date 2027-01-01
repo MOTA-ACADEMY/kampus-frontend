@@ -5,6 +5,7 @@ import { http, mockDelay } from '../http'
 import { mockTable } from './master.service'
 import { khsLengkap, nilaiTerbaikLengkap, ringkasan } from './nilai.mock'
 import { mahasiswaByNim, periodeAktif } from './perkuliahan.mock'
+import { hasilStudi, kelulusanMhs } from './yudisium.mock'
 
 /*
  * Kontrak endpoint backend (rencana), mahasiswa dari token:
@@ -34,7 +35,6 @@ export async function fetchKhs(user: User): Promise<KhsData> {
   const totalSks = transkrip.reduce((s, n) => s + n.sks, 0)
   const totalMutu = transkrip.reduce((s, n) => s + n.sks * n.bobot, 0)
   const ipk = totalSks ? Math.round((totalMutu / totalSks) * 100) / 100 : 0
-  const predikat = mockTable('predikat-kelulusan').find(p => ipk >= Number(p.ipkMin) && ipk <= Number(p.ipkMax))
   const inputNilai = mockTable('kalender-akademik').find(k => k.periodeId === periode.id && k.kegiatan === 'Input Nilai')
   return {
     ringkasan: ringkasan(mhs),
@@ -43,7 +43,7 @@ export async function fetchKhs(user: User): Promise<KhsData> {
     totalSks,
     totalMutu: Math.round(totalMutu * 100) / 100,
     ipk,
-    predikat: String(predikat?.nama ?? '—'),
+    predikat: kelulusanMhs(mhs.id)?.predikat ?? hasilStudi(mhs).predikat,
     periodeBerjalan: { nama: String(periode.nama), batasInputNilai: inputNilai ? String(inputNilai.selesai) : undefined },
   }
 }

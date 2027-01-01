@@ -18,7 +18,7 @@ export const masterGroups: MasterGroup[] = [
   { key: 'penilaian', label: 'Penilaian', description: 'Skala nilai, komponen nilai, beban SKS, dan predikat lulus.', icon: 'clipboard-check' },
   { key: 'kerja-praktek', label: 'Kerja Praktek', description: 'Instansi mitra, persyaratan, dan template dokumen KP.', icon: 'building' },
   { key: 'tugas-akhir', label: 'Tugas Akhir', description: 'Aturan umum skripsi, tesis, dan disertasi.', icon: 'graduation-cap' },
-  { key: 'layanan', label: 'Layanan Akademik', description: 'Jenis surat dan aturan cuti mahasiswa.', icon: 'stamp' },
+  { key: 'layanan', label: 'Layanan Akademik', description: 'Jenis surat, aturan cuti, dan dokumen yudisium.', icon: 'stamp' },
 ]
 
 // ---------- helper kecil supaya definisi field ringkas ----------
@@ -77,6 +77,8 @@ export const masterEntities: MasterEntity[] = [
       nama(),
       { key: 'masaStudi', label: 'Masa studi normal (semester)', type: 'number', min: 1, table: true },
       { key: 'masaStudiMaks', label: 'Masa studi maksimal (semester)', type: 'number', min: 1, table: true },
+      { key: 'sksLulus', label: 'SKS minimal lulus', type: 'number', required: true, min: 1, table: true },
+      { key: 'ipkLulus', label: 'IPK minimal lulus', type: 'number', required: true, min: 0, max: 4, step: 0.01, table: true },
       { key: 'urutan', label: 'Urutan tampil', type: 'number', min: 1 },
     ],
   },
@@ -186,7 +188,7 @@ export const masterEntities: MasterEntity[] = [
     defaultSort: { key: 'mulai', dir: 'asc' },
     fields: [
       rel('periodeId', 'Periode', 'periode', { required: true }),
-      { key: 'kegiatan', label: 'Kegiatan', type: 'select', required: true, table: true, filter: true, options: opts('Pembayaran UKT', 'Pengisian KRS', 'Perubahan KRS', 'Perkuliahan', 'Ujian Tengah Semester', 'Ujian Akhir Semester', 'Input Nilai', 'Pengajuan Cuti', 'Seminar Kerja Praktek', 'Yudisium', 'Wisuda', 'Libur Akademik') },
+      { key: 'kegiatan', label: 'Kegiatan', type: 'select', required: true, table: true, filter: true, options: opts('Pembayaran UKT', 'Pengisian KRS', 'Perubahan KRS', 'Perkuliahan', 'Ujian Tengah Semester', 'Ujian Akhir Semester', 'Input Nilai', 'Pengajuan Cuti', 'Seminar Kerja Praktek', 'Pendaftaran Yudisium', 'Yudisium', 'Wisuda', 'Libur Akademik') },
       { key: 'mulai', label: 'Mulai', type: 'date', required: true, table: true },
       { key: 'selesai', label: 'Selesai', type: 'date', required: true, table: true },
       ket(),
@@ -614,6 +616,8 @@ export const masterEntities: MasterEntity[] = [
       nama({ span: 2 }),
       { key: 'ipkMin', label: 'IPK minimal', type: 'number', required: true, min: 0, max: 4, step: 0.01, table: true },
       { key: 'ipkMax', label: 'IPK maksimal', type: 'number', required: true, min: 0, max: 4, step: 0.01, table: true },
+      { key: 'tambahSemester', label: 'Maksimal lewat masa studi normal (semester)', type: 'number', min: 0, max: 8, table: true, help: 'Kosongkan bila tidak dibatasi. Mis. 1 = S1 paling lama 9 semester, di luar cuti.' },
+      { key: 'tanpaNilaiD', label: 'Nilai D', type: 'boolean', booleanLabels: ['Tidak boleh ada', 'Boleh'], table: true },
       ket({ table: true }),
     ],
   },
@@ -725,9 +729,25 @@ export const masterEntities: MasterEntity[] = [
       { key: 'labelKeperluan', label: 'Label isian mahasiswa', type: 'text', placeholder: 'Keperluan' },
       { key: 'contohKeperluan', label: 'Contoh isian', type: 'text' },
       { key: 'pembuka', label: 'Kalimat pembuka', type: 'textarea', required: true },
-      { key: 'isi', label: 'Isi setelah identitas mahasiswa', type: 'textarea', required: true, help: 'Isian otomatis: {nama}, {nim}, {prodi}, {semester}, {periode}, {ipk}, {sks}, {kampus}, {keperluan}.' },
+      { key: 'isi', label: 'Isi setelah identitas mahasiswa', type: 'textarea', required: true, help: 'Isian otomatis: {nama}, {nim}, {prodi}, {semester}, {periode}, {ipk}, {sks}, {kampus}, {keperluan}. Untuk lulusan: {tanggalLulus}, {predikat}.' },
       ket({ label: 'Keterangan untuk mahasiswa' }),
       aktif(),
+    ],
+  },
+  {
+    key: 'persyaratan-yudisium',
+    group: 'layanan',
+    label: 'Dokumen Yudisium',
+    singular: 'Dokumen Yudisium',
+    description: 'Dokumen yang diunggah mahasiswa saat mendaftar yudisium.',
+    icon: 'list-checks',
+    displayField: 'nama',
+    searchFields: ['nama'],
+    fields: [
+      nama({ label: 'Dokumen', span: 2 }),
+      { key: 'wajib', label: 'Wajib', type: 'boolean', booleanLabels: ['Wajib', 'Opsional'], table: true, defaultValue: true },
+      aktif(),
+      ket({ table: true }),
     ],
   },
   {

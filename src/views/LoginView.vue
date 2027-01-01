@@ -39,6 +39,7 @@ const demoAccounts = [
   { label: 'Admin Fakultas', username: 'admin.fti' },
   { label: 'Admin Prodi', username: 'admin.ti' },
   { label: 'Mahasiswa', username: '2023010045' },
+  { label: 'Mahasiswa Akhir', username: '2022010003' },
   { label: 'Dosen', username: '198705122015041001' },
   { label: 'Dosen 2', username: '0403037121' },
 ]

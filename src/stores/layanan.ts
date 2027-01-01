@@ -1,34 +1,11 @@
-import type { Ref } from 'vue'
 import type { Permohonan, LayananSaya, MahasiswaStatusRow, PermohonanInput, PermohonanView, UbahStatusInput } from '@/types/layanan'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import * as svc from '@/services/akademik/layanan.service'
 import { useAuthStore } from './auth'
+import { ganti, useMuat } from './muat'
 
 /* Layanan akademik per peran. Aksi melempar error ke pemanggil supaya form bisa menampilkan pesannya. */
-
-function useMuat() {
-  const loading = ref(false)
-  const error = ref<string | null>(null)
-  async function muat(fn: () => Promise<void>) {
-    loading.value = true
-    error.value = null
-    try {
-      await fn()
-    }
-    catch (e) {
-      error.value = e instanceof Error ? e.message : 'Gagal memuat data.'
-    }
-    finally {
-      loading.value = false
-    }
-  }
-  return { loading, error, muat }
-}
-
-const ganti = <T extends { id: string }>(list: Ref<T[] | null>, item: T) => {
-  list.value = (list.value ?? []).map(x => (x.id === item.id ? item : x))
-}
 
 /** Mahasiswa: layanan yang tersedia + permohonannya sendiri. */
 export const useLayananStore = defineStore('layanan', () => {
