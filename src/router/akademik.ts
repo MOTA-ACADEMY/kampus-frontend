@@ -189,6 +189,12 @@ export const akademikRoutes: RouteRecordRaw = {
       meta: { title: 'Daftar Lulusan', navKey: 'yudisium', roles: ['admin'], forbiddenRedirect: 'akademik-dashboard' },
     },
     {
+      path: 'monitoring',
+      name: 'akademik-monitoring',
+      component: () => import('@/views/akademik/MonitoringView.vue'),
+      meta: { title: 'Monitoring KRS & Nilai', navKey: 'monitoring', roles: ['admin'], forbiddenRedirect: 'akademik-dashboard' },
+    },
+    {
       path: 'segera/:feature',
       name: 'akademik-segera',
       component: () => import('@/views/akademik/ComingSoonView.vue'),

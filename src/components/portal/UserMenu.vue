@@ -20,6 +20,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useKhsStore } from '@/stores/khs'
 import { useKpAdminStore, useKpBimbinganStore, useKpStore } from '@/stores/kp'
 import { useLayananAdminStore, useLayananStore, useMahasiswaWaliStore } from '@/stores/layanan'
+import { useMonitoringStore } from '@/stores/monitoring'
 import { useNilaiStore } from '@/stores/nilai'
 import { useTaAdminStore, useTaBimbinganStore, useTaStore } from '@/stores/ta'
 import { useYudisiumAdminStore, useYudisiumStore } from '@/stores/yudisium'
@@ -39,7 +40,7 @@ const kpStore = useKpStore()
 const kpBimbingan = useKpBimbinganStore()
 const kpAdmin = useKpAdminStore()
 const nilaiStore = useNilaiStore()
-const layananStores = [useYudisiumStore(), useYudisiumAdminStore(), useLayananStore(), useMahasiswaWaliStore(), useLayananAdminStore()]
+const layananStores = [useMonitoringStore(), useYudisiumStore(), useYudisiumAdminStore(), useLayananStore(), useMahasiswaWaliStore(), useLayananAdminStore()]
 const taStores = [useTaStore(), useTaBimbinganStore(), useTaAdminStore()]
 const resetOpen = ref(false)
 const router = useRouter()

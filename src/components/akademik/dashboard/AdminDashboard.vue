@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminDashboard } from '@/types/akademik'
-import { BookOpenText, Building2, Database, GraduationCap, Landmark, Presentation, School, UserPlus, Users } from '@lucide/vue'
+import { BookOpenText, Building2, Database, GraduationCap, Landmark, MonitorCheck, Presentation, School, UserPlus, Users } from '@lucide/vue'
 import { computed } from 'vue'
 import AgendaList from '@/components/akademik/AgendaList.vue'
 import ColumnChart from '@/components/akademik/charts/ColumnChart.vue'
@@ -107,9 +107,14 @@ const wilayahIcon = computed(() => ({ universitas: Landmark, fakultas: Building2
             :items="[
               { key: 'ok', label: 'Disetujui', value: data.krs.disetujui, color: 'var(--viz-1)' },
               { key: 'wait', label: 'Menunggu persetujuan', value: data.krs.menunggu, color: 'var(--viz-2)' },
-              { key: 'none', label: 'Belum mengisi KRS', value: data.krs.belum, color: 'var(--viz-3)' },
+              { key: 'none', label: 'Belum mengajukan KRS', value: data.krs.belum, color: 'var(--viz-3)' },
             ]"
           />
+          <Button variant="link" size="sm" as-child class="px-0">
+            <RouterLink :to="{ name: 'akademik-monitoring' }">
+              <MonitorCheck /> Buka monitoring KRS & nilai
+            </RouterLink>
+          </Button>
         </CardContent>
       </Card>
     </div>

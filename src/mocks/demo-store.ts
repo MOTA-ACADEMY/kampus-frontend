@@ -7,7 +7,7 @@
  * yang masih menyimpan data versi lama otomatis memakai data terbaru.
  */
 const PREFIX = 'kampus.demo.'
-const DEMO_VERSION = '8'
+const DEMO_VERSION = '9'
 
 interface Saved<T> {
   version: string

@@ -36,7 +36,7 @@ const rows = computed(() => (props.hideZero ? props.items.filter(i => i.value > 
           </TooltipTrigger>
           <TooltipContent side="top">
             <p class="font-semibold">
-              {{ item.value.toLocaleString('id-ID') }} {{ unit }} · {{ pct(item.value) }}%
+              {{ item.value.toLocaleString('id-ID') }} {{ unit }} · {{ pct(item.value).toLocaleString('id-ID') }}%
             </p>
             <p class="opacity-80">
               {{ item.label }}
@@ -54,7 +54,7 @@ const rows = computed(() => (props.hideZero ? props.items.filter(i => i.value > 
           <span v-if="item.note" class="text-xs text-muted-foreground">{{ item.note }}</span>
         </span>
         <span class="font-medium tabular-nums">{{ item.value.toLocaleString('id-ID') }}</span>
-        <span class="w-12 text-right text-xs text-muted-foreground tabular-nums">{{ pct(item.value) }}%</span>
+        <span class="w-12 text-right text-xs text-muted-foreground tabular-nums">{{ pct(item.value).toLocaleString('id-ID') }}%</span>
       </li>
     </ul>
   </div>

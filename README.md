@@ -94,8 +94,10 @@ Sudah bisa dicoba:
   mahasiswa mendaftar → admin memeriksa berkas → Admin Fakultas/Universitas menetapkan kelulusan dengan SK
   → status menjadi Lulus, nomor ijazah dicatat, daftar lulusan per SK bisa dicetak. Batas SKS/IPK diatur di
   master **Jenjang**, aturan predikat di **Predikat Kelulusan**, dokumen di **Dokumen Yudisium**.
+- **Monitoring KRS & Nilai** (admin): status KRS tiap mahasiswa dan kemajuan nilai tiap kelas, dengan rekap per
+  dosen dan per prodi, kontak dosen, dan unduhan CSV. Hanya untuk melihat; nilai per mahasiswa tidak ditampilkan.
 
-Menu lain (RPS, Monitoring, dst.) tampil dengan label *Segera*.
+Menu lain (Manajemen RPS) tampil dengan label *Segera*.
 
 Admin punya tiga tingkat: **Universitas** (semua data), **Fakultas** (prodi di
 fakultasnya), dan **Prodi** (prodinya saja). Data referensi kampus (jenjang, periode,
@@ -151,6 +153,10 @@ Skenario demo Yudisium:
 3. **Admin Fakultas** → tab *Siap ditetapkan* → centang peserta → **Tetapkan kelulusan** dengan nomor SK.
 4. Tab *Lulusan*: isi nomor ijazah, cetak **Daftar lulusan**. Mahasiswa melihat predikatnya dan bisa meminta
    Surat Keterangan Lulus.
+
+Skenario demo Monitoring:
+1. **Admin Universitas** → **Monitoring KRS & Nilai** → *Per dosen wali* → klik dosennya untuk melihat mahasiswanya.
+2. Tab **Nilai kelas** → *Per dosen* → buka satu kelas untuk melihat komponen yang belum terisi dan kontak dosennya.
 
 Hanya kurikulum Teknik Informatika yang lengkap 144 SKS; kurikulum prodi lain masih contoh sebagian.
 

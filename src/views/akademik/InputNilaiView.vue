@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import type { KelasNilaiRow } from '@/types/nilai'
-import { CalendarClock, ChevronRight, CircleCheck, FlaskConical, Lock, PencilLine, UsersRound, Zap } from '@lucide/vue'
+import { CalendarClock, ChevronRight, CircleCheck, FlaskConical, Lock } from '@lucide/vue'
 import { computed, onMounted } from 'vue'
 import MeterBar from '@/components/akademik/charts/MeterBar.vue'
+import NilaiKelasBadge from '@/components/akademik/nilai/NilaiKelasBadge.vue'
 import PageHeader from '@/components/akademik/PageHeader.vue'
 import PageState from '@/components/akademik/PageState.vue'
 import { Switch } from '@/components/ui/switch'
 import { USE_MOCK } from '@/config/site'
 import { formatRentang } from '@/lib/format'
+import { statusKelasNilai } from '@/lib/nilai'
 import { useNilaiStore } from '@/stores/nilai'
 
 const store = useNilaiStore()
@@ -19,18 +21,6 @@ const daftar = computed(() => {
   return [...store.items ?? []].sort((a, b) => urutan(a) - urutan(b) || a.kelas.semester - b.kelas.semester || a.kelas.kodeMk.localeCompare(b.kelas.kodeMk))
 })
 const dinilai = computed(() => (store.items ?? []).filter(r => r.sumber === 'dosen' && r.peserta))
-
-function status(r: KelasNilaiRow) {
-  if (!r.peserta)
-    return { label: 'Tanpa peserta', icon: UsersRound, cls: 'bg-muted text-muted-foreground' }
-  if (r.sumber !== 'dosen')
-    return { label: 'Otomatis', icon: Zap, cls: 'bg-primary/10 text-primary' }
-  if (r.status === 'terbit')
-    return { label: 'Terbit', icon: CircleCheck, cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' }
-  if (r.lengkap === r.peserta)
-    return { label: 'Siap diterbitkan', icon: CircleCheck, cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-400' }
-  return { label: r.status === 'draft' ? 'Draf' : 'Belum diisi', icon: PencilLine, cls: 'bg-muted text-muted-foreground' }
-}
 </script>
 
 <template>
@@ -93,9 +83,7 @@ function status(r: KelasNilaiRow) {
               </template>
             </div>
             <span class="inline-flex w-36 items-center">
-              <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium" :class="status(r).cls">
-                <component :is="status(r).icon" class="size-3.5" /> {{ status(r).label }}
-              </span>
+              <NilaiKelasBadge :status="statusKelasNilai(r)" />
             </span>
             <ChevronRight class="hidden size-4 text-muted-foreground sm:block" />
           </RouterLink>

@@ -40,7 +40,7 @@ export const akademikNav: AkademikNavSection[] = [
       { key: 'kp-admin', label: 'Kerja Praktek', icon: 'folder-kanban', to: { name: 'akademik-kp-admin' }, description: 'Verifikasi pengajuan KP, penetapan pembimbing, penjadwalan seminar, dan penguji.' },
       { key: 'ta-admin', label: 'Tugas Akhir', icon: 'graduation-cap', to: { name: 'akademik-ta-admin' }, description: 'Persetujuan judul, penetapan pembimbing, jadwal dan hasil ujian, serta verifikasi dokumen final.' },
       { key: 'yudisium', label: 'Yudisium & Kelulusan', icon: 'medal', to: { name: 'akademik-yudisium-admin' }, description: 'Periksa berkas calon lulusan, tetapkan kelulusan dengan SK, dan catat ijazah.' },
-      { key: 'monitoring', label: 'Monitoring KRS & Nilai', icon: 'monitor-check', description: 'Pantau mahasiswa yang belum KRS, KRS yang belum disetujui, dan nilai yang belum masuk.' },
+      { key: 'monitoring', label: 'Monitoring KRS & Nilai', icon: 'monitor-check', to: { name: 'akademik-monitoring' }, description: 'Pantau mahasiswa yang belum KRS, KRS yang belum disetujui, dan nilai yang belum masuk.' },
     ],
   },
   {

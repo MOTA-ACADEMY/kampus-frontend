@@ -38,7 +38,7 @@ import {
 const str = (v: unknown) => (v === undefined || v === null ? '' : String(v))
 const now = waktuLokal
 
-function detail(mhsId: string): KrsDetail {
+export function detailKrs(mhsId: string): KrsDetail {
   const mhs = mockTable('mahasiswa').find(m => m.id === mhsId)!
   const periode = periodeAktif()
   const krs = krsAktif(mhsId)
@@ -97,7 +97,7 @@ function penawaran(mhsId: string): PenawaranMk[] {
     .sort((a, b) => a.semester - b.semester || a.kode.localeCompare(b.kode))
 }
 
-function issuesFor(mhsId: string, kelasIds: string[]): KrsIssue[] {
+export function issuesFor(mhsId: string, kelasIds: string[]): KrsIssue[] {
   const r = ringkasan(mockTable('mahasiswa').find(m => m.id === mhsId)!)
   const tawaran = penawaran(mhsId)
   const kelas = tawaran.flatMap(p => p.kelas).filter(k => kelasIds.includes(k.id))
@@ -111,7 +111,7 @@ export async function fetchKrs(user: User): Promise<KrsDetail> {
   if (!USE_MOCK)
     return http<KrsDetail>('/akademik/krs')
   await mockDelay(400)
-  return detail(mahasiswaByNim(user.username).id)
+  return detailKrs(mahasiswaByNim(user.username).id)
 }
 
 export async function fetchPenawaran(user: User): Promise<PenawaranMk[]> {
@@ -160,7 +160,7 @@ export async function simpanKrs(user: User, kelasIds: string[], ajukan: boolean)
     krs.catatanWali = undefined
   }
   persist()
-  return detail(mhs.id)
+  return detailKrs(mhs.id)
 }
 
 export async function batalkanPengajuan(user: User): Promise<KrsDetail> {
@@ -174,7 +174,7 @@ export async function batalkanPengajuan(user: User): Promise<KrsDetail> {
   krs.status = 'draft'
   krs.riwayat.push({ status: 'draft', waktu: now(), oleh: str(mhs.nama), catatan: 'Pengajuan dibatalkan mahasiswa' })
   persist()
-  return detail(mhs.id)
+  return detailKrs(mhs.id)
 }
 
 /** Mode demo: buka/tutup masa pengisian KRS tanpa mengubah kalender akademik. */
@@ -226,7 +226,7 @@ export async function fetchKrsMahasiswaWali(user: User, mahasiswaId: string): Pr
   const mhs = mockTable('mahasiswa').find(m => m.id === mahasiswaId)
   if (!mhs || mhs.dosenWaliId !== dosen.id)
     throw new ApiError('Mahasiswa ini bukan mahasiswa wali Anda.', 403, 'FORBIDDEN')
-  const d = detail(mahasiswaId)
+  const d = detailKrs(mahasiswaId)
   return { ...d, issues: d.krs ? issuesFor(mahasiswaId, d.krs.kelasIds) : [] }
 }
 

@@ -26,15 +26,15 @@ export interface LembarInput { komponen: KomponenKelas[], nilai: NilaiKomponen }
 const invalid = (pesan: string) => new ApiError(pesan, 422, 'NILAI_INVALID')
 
 /** Peserta = mahasiswa dengan KRS disetujui di kelas ini, urut NIM. */
-function peserta(kelas: KelasKuliah) {
+export function pesertaKelas(kelas: KelasKuliah) {
   const ids = new Set(perkuliahan.krs.filter(k => k.periodeId === kelas.periodeId && k.status === 'disetujui' && k.kelasIds.includes(kelas.id)).map(k => k.mahasiswaId))
   return mockTable('mahasiswa').filter(m => ids.has(m.id)).sort((a, b) => String(a.nim).localeCompare(String(b.nim)))
 }
 
-function row(kelas: KelasKuliah): KelasNilaiRow {
+export function rowNilai(kelas: KelasKuliah): KelasNilaiRow {
   const sumber = sumberNilai(kelas)
   const lembar = db.lembar.find(l => l.kelasId === kelas.id)
-  const mhs = peserta(kelas)
+  const mhs = pesertaKelas(kelas)
   const lengkap = mhs.filter(m => (sumber === 'dosen' ? lembar && hitungAkhir(lembar.nilai[m.id] ?? {}, lembar.komponen) !== null : hasilTerbit(kelas, m.id))).length
   return {
     kelas: toView([kelas])[0]!,
@@ -48,11 +48,11 @@ function row(kelas: KelasKuliah): KelasNilaiRow {
 function view(kelas: KelasKuliah): LembarNilaiView {
   const lembar = db.lembar.find(l => l.kelasId === kelas.id)
   return {
-    ...row(kelas),
+    ...rowNilai(kelas),
     periode: String(periodeAktif().nama),
     komponen: clone(lembar?.komponen ?? komponenBawaan()),
     skala: skalaNilai(),
-    mahasiswa: peserta(kelas).map(m => ({
+    mahasiswa: pesertaKelas(kelas).map(m => ({
       id: m.id,
       nim: String(m.nim),
       nama: String(m.nama),
@@ -81,7 +81,7 @@ export async function fetchKelasNilai(user: User): Promise<{ items: KelasNilaiRo
   const dosen = dosenByUsername(user.username)
   const periode = periodeAktif()
   return {
-    items: perkuliahan.kelas.filter(k => k.periodeId === periode.id && k.dosenIds.includes(dosen.id)).map(row),
+    items: perkuliahan.kelas.filter(k => k.periodeId === periode.id && k.dosenIds.includes(dosen.id)).map(rowNilai),
     jendela: jendelaNilai(),
   }
 }
@@ -109,7 +109,7 @@ function tulis(kelas: KelasKuliah, input: LembarInput): LembarNilai {
     throw invalid(`Total bobot komponen harus 100% (sekarang ${totalBobot(komponen)}%).`)
 
   const nilai: NilaiKomponen = {}
-  for (const m of peserta(kelas)) {
+  for (const m of pesertaKelas(kelas)) {
     nilai[m.id] = {}
     for (const k of komponen) {
       const n = input.nilai[m.id]?.[k.id]
@@ -145,7 +145,7 @@ export async function terbitkanNilai(user: User, kelasId: string, input: LembarI
   const { kelas, nama } = kelasSaya(user, kelasId)
   if (!jendelaNilai().buka)
     throw new ApiError('Nilai hanya bisa diterbitkan selama masa Input Nilai.', 409, 'PERIOD_CLOSED')
-  const mhs = peserta(kelas)
+  const mhs = pesertaKelas(kelas)
   if (!mhs.length)
     throw invalid('Kelas ini belum memiliki peserta.')
   const kosong = mhs.filter(m => komponenDipakai(input.komponen).some(k => input.nilai[m.id]?.[k.id] === undefined))

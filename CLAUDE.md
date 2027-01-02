@@ -75,6 +75,8 @@ View (.vue) -> Store (Pinia, src/stores) -> Service (src/services) -> mock (src/
   dibekukan: baca lewat `kelulusanMhs()`, jangan dihitung ulang. Status Lulus hanya lewat sini. `LULUSAN_AWAL` dan
   `CALON_LULUS` ada di `src/mocks/akademik/perkuliahan.ts`. Hanya kurikulum TI yang lengkap 144 SKS.
 - Data awal KRS, KP, dan nilai bergantung pada status mahasiswa, jadi `terapkanStatus` menyimpan ketiganya.
+- Monitoring: `monitoring.service.ts` hanya membaca data KRS & nilai (pakai helper `krs.service`/`nilai.service`), komponen
+  di `src/components/akademik/monitoring/`. Status kelas (`statusKelasNilai`) ada di `src/lib/nilai.ts`, dipakai juga Input Nilai.
 - Saat mencetak, semua elemen `<header>` disembunyikan (`style.css`); jangan pakai `<header>` di dokumen yang dicetak.
 - Waktu/tanggal "sekarang" pakai `tanggalLokal()` / `waktuLokal()` (`src/lib/format.ts`), bukan `toISOString()`.
 - Akun demo (sandi `password`): `admin`, `admin.fti`, `admin.ti`, `2023010045`, `2022010003` (siap yudisium),
